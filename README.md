@@ -6,6 +6,8 @@ Local-first Markdown memory for [DeepSeek Harness](https://www.deepseek.com/harn
 
 ![Memory metabolism dashboard](assets/screenshots/01-dashboard.png)
 
+*Screenshots use demo data.*
+
 Status: early (0.1.x). The storage format and console are usable; the learned parts of the controller are still being calibrated.
 
 ## Why
@@ -171,6 +173,7 @@ See [docs/MIGRATION.md](docs/MIGRATION.md) for the detailed rollback path.
 node --check index.js
 node --check client.js
 node tests/core.mjs
+node tests/api.mjs
 npm pack --dry-run
 ```
 

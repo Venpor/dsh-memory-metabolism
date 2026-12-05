@@ -2,9 +2,13 @@
 
 给 [DeepSeek Harness](https://www.deepseek.com/harness/) 的本地优先 Markdown 记忆。没有数据库、没有向量库、没有云。
 
+截图使用演示数据。
+
 状态：0.1.x 早期版本。存储和控制台可用；控制器的学习部分还在校准。
 
 [English README](README.md)
+
+![记忆代谢仪表盘](assets/screenshots/01-dashboard.png)
 
 ## 为什么
 
