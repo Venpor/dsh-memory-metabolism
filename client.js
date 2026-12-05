@@ -90,7 +90,7 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = [
-      '.mm{display:flex;flex-direction:column;gap:14px;color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px}',
+      '.mm{display:flex;flex-direction:column;gap:14px;color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px;container-type:inline-size}',
       '.mm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}',
       '.mm-title{font-size:16px;font-weight:650;line-height:24px;letter-spacing:.2px}',
       '.mm-sub{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px;max-width:760px}',
@@ -149,7 +149,7 @@ window.__ModuleLoader__.load({
       '.mm-trace-row b{color:var(--dsw-alias-label-primary);font-weight:600}',
       '.mm-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}',
       '.mm-danger-zone{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--dsw-alias-border-l1);padding-top:10px;margin-top:10px}',
-      '@media (max-width:1100px){.mm-master{grid-template-columns:1fr}.mm-detail-side{position:static;max-height:none}}',
+      '@container (max-width:1000px){.mm-master{grid-template-columns:1fr}.mm-detail-side{position:static;max-height:none}}',
       '@media (max-width:900px){.mm-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-settings{grid-template-columns:1fr}.mm-signals{grid-template-columns:1fr}.mm-trace-row{grid-template-columns:1fr 1fr}}',
     ].join('\n')
 
@@ -259,7 +259,7 @@ window.__ModuleLoader__.load({
         finally { setBusy('') }
       }
       const saveNew = async () => {
-        try { setBusy('save'); const doc = await call('/api/memory-metabolism/write', { content: draft.content, scope: draft.scope, section: draft.section || undefined, project: draft.scope === 'project' ? draft.project : undefined }); setNotice({ kind: 'ok', text: tr('saved', { id: doc.entry?.id || '' }) }); setDraft({ content: '', scope: 'project', section: '', project: draft.project }); setFormOpen(false); await load() }
+        try { setBusy('save'); const doc = await call('/api/memory-metabolism/write', { content: draft.content, scope: draft.scope, section: draft.section || undefined, project: draft.scope === 'project' ? draft.project : undefined }); setNotice({ kind: 'ok', text: tr('saved', { id: doc.entry?.id || '' }) }); setDraft({ content: '', scope: 'project', section: '', project: draft.project }); setFormOpen(false); if (doc.entry?.id) setSelectedId(doc.entry.id); await load() }
         catch (error) { setNotice({ kind: 'err', text: tr('error', { error: error.message }) }) }
         finally { setBusy('') }
       }
@@ -429,7 +429,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots'],
       apply(ctx) {
-        const locale = ctx.locale ?? (typeof ctx.get === 'function' ? ctx.get('locale') : undefined)
+        const locale = (() => { try { return typeof ctx.get === 'function' ? ctx.get('locale') : undefined } catch { return undefined } })()
         const canLocalize = locale !== undefined && typeof locale.register === 'function' && typeof locale.bind === 'function'
         let t = (key) => DICT.zh[key] ?? key
         let localized = false
