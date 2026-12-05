@@ -1,194 +1,131 @@
 # dsh-memory-metabolism
 
-Local-first Markdown memory for [DeepSeek Harness](https://www.deepseek.com/harness/). Write, forget, retrieve and consolidate memory without a database, a vector store, or a cloud service.
+Local-first Markdown memory for DeepSeek Harness, with a full-page memory workbench and an independent memory assistant.
 
-[中文说明](README.zh.md)
-
-![Memory metabolism dashboard](assets/screenshots/01-dashboard.png)
+![Memory workbench](assets/screenshots/05-memory-workbench.png)
 
 *Screenshots use demo data.*
 
-Status: early (0.1.x). The storage format and console are usable; the learned parts of the controller are still being calibrated.
+Status: 0.2.0. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
 
 ## Why
 
-Harness instructions and project memory are usually tied to a workspace. If you work across several projects or directories, the same facts get lost, duplicated, or buried in one giant file. This plugin keeps memory at a stable path, scopes it by a project key instead of the session cwd, and shows what is active, fading, waiting for approval, or already archived.
+DSH sessions change workspaces. Project memory should not disappear when the working directory changes, and a memory assistant should not need the main chat window or a separate agent session to edit it.
 
-It is deliberately boring on disk:
-
-- Markdown is the source of truth. You can edit it with any editor.
-- A sidecar JSON stores scores and timestamps; it can be rebuilt.
-- No telemetry, no network calls, no native modules, no GPU.
+This plugin keeps memory as plain Markdown under one data directory shared by all profiles. Project memory is keyed by a stable project key, not by the current directory. The memory assistant runs inside the plugin with a fixed, restricted tool set.
 
 ## Features
 
-- Four scopes: `global`, `project`, `reference`, `working`.
-- Project keys resolved from `.dsh-project`, a path map, a git root, or the directory name. Changing the conversation directory does not lose project memory.
-- A write gate scores new entries before they enter the active set; uncertain entries go to a candidate queue.
-- FSRS-style retention (strength, difficulty, retrievability) with archival instead of deletion.
-- BM25 retrieval with retention, importance, trust and MMR diversity.
-- A Settings section with a memory dashboard, entry editor, candidate queue, injection trace, import and duplicate check.
-- An in-plugin **Organize** tab: send a text document or instruction, let the configured DSH model propose add/update/archive/merge changes, then apply or discard them. The organizer never writes on its own.
-- Server half works in headless profiles; the console is desktop-only.
-- All HTTP routes pass the host request gate when the host provides one.
+- Full-page workbench in the sidebar: overview cards, a metabolism flow, chat threads, organizer drawer and chat settings.
+- Independent chat threads: new, switch, rename, fork and delete. Each thread has its own history and project.
+- Restricted assistant: it can only call five memory tools (search, read, status, consolidate, apply). It cannot run commands, read files or touch the main chat.
+- Streaming replies over SSE, with visible tool chips and a stop button.
+- Global, project, reference and working scopes; project keys are stable across workspaces.
+- Write gate, FSRS-style retention, BM25 + MMR retrieval and duplicate reports.
+- Settings dashboard for memory entries, candidates, injection trace, import and thresholds.
+- Theme-aware base surfaces. Progress bars and gauges use a fixed cyan/yellow/purple/green/red display palette so they stay legible on any DSH skin.
+- No database, no cloud service, no telemetry.
 
 ## Install
 
-Once published on npm:
+From npm:
 
-```sh
-dsh plugin --profile desktop add dsh-memory-metabolism
-```
-
-From GitHub:
-
-```sh
-dsh plugin --profile desktop add github:Venpor/dsh-memory-metabolism
-```
+    dsh plugin add dsh-memory-metabolism
 
 From a local checkout:
 
-```sh
-dsh plugin --profile desktop add /path/to/plugin-memory-metabolism
-```
+    dsh plugin add D:/path/to/plugin-memory-metabolism
 
-Restart DSH after installing. Open **Settings → 记忆代谢 / Memory metabolism**.
+The plugin requires DSH 0.2.2-rc.5 or newer. Restart DSH after installing so the host routes and the sidebar entry load.
 
-The server half does not require `webServer`. If you install it in a headless profile, the tools and injection still work; the console will not appear.
+Do not enable this plugin together with dsh-memory-palace: both register memory_* host tools. Stop one before starting the other.
 
 ## Quick start
 
-1. Open the memory console and add one entry, or ask the agent to remember something durable.
-2. Say what the entry is for: a preference, a decision, a pitfall, or a reference.
-3. Let the agent use `memory_search` when a question needs an old fact.
-4. Use the feedback buttons when a retrieved memory was useful, not useful, or wrong.
-5. Once a week, run **Duplicate check** and archive what no longer applies.
-6. To import a document, open **Organize**, attach a text file or paste it, and ask the organizer to propose entries.
+1. Open Settings -> Memory metabolism and check the data directory.
+2. Click the Memory metabolism entry in the left sidebar to open the workbench.
+3. Create a chat, send a decision or a text document, and review the tool chips.
+4. Use Organize to scan candidates and near-duplicates, then ask the assistant for a plan.
+5. Use the settings dashboard for entry edits, candidate approval and legacy import.
 
-The console is read-only until you press **Edit**. Every write keeps a backup and an id; archiving moves the entry to `archive/`, it does not delete it.
+## Scopes
 
-## Concepts
+- global: cross-project preferences, hard constraints and long-lived facts.
+- project: decisions and pitfalls for one project key.
+- reference: long documents and manuals; retrieval only.
+- working: short-lived notes; not injected as long-term memory.
 
-### Scopes
-
-| Scope | Use it for | Decays |
-|---|---|---|
-| `global` | Preferences, hard constraints, facts that apply to every project | yes |
-| `project` | Decisions, pitfalls and conventions of one project | yes |
-| `reference` | Long documents, manuals, runbooks | no |
-| `working` | Session scratchpad | not injected long-term |
-
-### Project key
+## Project key
 
 Resolution order:
 
-1. `.dsh-project` or `.memory-metabolism-project` in the project directory or an ancestor.
-2. `projectMap` in the plugin config: a path prefix or regular expression.
-3. The git repository root name.
+1. A .dsh-project or .memory-metabolism-project marker file.
+2. The first matching projectMap prefix or regular expression.
+3. The git root directory name.
 4. The current directory name.
 
-The key is resolved per session, not stored globally. Two sessions in different projects do not overwrite each other's current project.
-
-### Write, forget, retrieve, consolidate
-
-- **Write**: a score combines explicitness, durability, novelty, recurrence, consequence, actionability, source trust and scope fit. High scores enter the active set; middle scores enter the candidate queue; low scores are rejected.
-- **Forget**: every entry has stability and difficulty. Retrievability decays over time. Low-retrievability, low-importance entries become `fading`; archiving is explicit and reversible.
-- **Retrieve**: BM25 produces candidates; retention, importance, trust and pinning rerank them; MMR removes near-duplicates.
-- **Consolidate**: token overlap finds near-duplicate groups. The console reports them; it does not merge automatically.
-
-The project uses an LSTM-inspired decomposition (write gate, retention gate, retrieval gate, consolidation) but does **not** train an LSTM. The model weights are frozen; only the small controller and per-entry state are updated. A learned gate is on the roadmap.
+The key is not tied to the directory path, so moving a project does not lose its memory. CJK directory names are preserved as project keys.
 
 ## Data layout
 
-```text
-~/.dsh/memory-metabolism/
-  global/MEMORY.md
-  projects/<key>/MEMORY.md
-  reference/<name>.md
-  working/<session>.md
-  archive/
-  meta/index.json
-  meta/trace.json
-  meta/feedback.jsonl
-  backups/
-  config.json
-  persona.md          # optional, read-only to the agent
-  conventions.md      # optional, read-only to the agent
-```
+    ~/.dsh/memory-metabolism/
+      global/MEMORY.md
+      projects/<key>/MEMORY.md
+      reference/<name>.md
+      working/MEMORY.md
+      archive/
+      backups/
+      meta/index.json
+      chats/index.json
+      chats/<id>.json
 
-Entries carry a hidden id:
-
-```markdown
-## 项目约定
-
-<!-- id: m_ab12 -->
-- 提交前先跑测试，不要直接推 main。
-```
-
-The id survives edits. If you delete the id, a new one is assigned.
+Memory is human-editable Markdown. Entry ids live in hidden HTML comments. Chat logs are local JSON and are not injected into memory.
 
 ## Configuration
 
-Set these in the plugin config or edit `config.json` in the data directory:
-
 | Key | Default | Meaning |
-|---|---|---|
-| `dataDir` | `~/.dsh/memory-metabolism` | Shared data directory |
-| `projectMap` | `[]` | `[{ "prefix": "D:\\work\\foo", "key": "foo" }]` |
-| `writeThreshold` | `0.65` | Above this, a candidate is active |
-| `candidateThreshold` | `0.45` | Between this and `writeThreshold`, candidate |
-| `maxInjectionChars` | `6000` | Per-file injection budget |
-| `retrieveTopK` | `8` | Results per search |
-| `staleDays` | `30` | Soft stale window for the console |
-| `archiveRetrievability` | `0.2` | Archive low-importance entries below this |
-| `assistantModel` | empty | Optional `provider/model` for the organizer; empty uses the last session model, then the first available model |
-| `assistantMaxInputChars` | `120000` | Maximum document size the organizer accepts |
+| --- | --- | --- |
+| dataDir | ~/.dsh/memory-metabolism | Shared data directory |
+| maxInjectionChars | 6000 | Per-file injection budget |
+| retrieveTopK | 8 | Retrieval depth |
+| writeThreshold | 0.65 | Direct-write threshold |
+| candidateThreshold | 0.45 | Candidate threshold |
+| staleDays | 30 | Fading window |
+| archiveRetrievability | 0.2 | Archive threshold |
+| assistantModel | empty | Chat provider/model; empty = last session model, then first available |
+| assistantMaxInputChars | 120000 | Document limit for chat attachments |
+| chatHistoryChars | 24000 | Prior chat text sent back to the model |
+| chatMaxRounds | 6 | Tool-call rounds per chat turn |
 
-The console's **Settings** tab edits the numeric fields.
-
-## Persona and conventions
-
-`persona.md` and `conventions.md` are optional. They are injected as read-only context. The agent cannot write them through the memory tools. If you do not use them, the plugin does not create them.
+The workbench settings drawer edits the chat-specific values. The settings dashboard edits memory thresholds.
 
 ## Privacy and security
 
-- No network, no telemetry, no analytics for storage, retrieval or the console.
-- The optional Organize tab sends the document, the instruction and a compact memory index to the DSH model you configured. Do not paste credentials or passwords there.
-- All data stays in the data directory you choose.
-- HTTP routes are loopback-only by default, require a custom header, JSON content type and same-origin check, and delegate to the host request gate when it exists.
-- The agent can write memory through tools, but cannot delete files; archiving is soft and backed up.
-- Do not put credentials in memory. The console does not redact secrets; keep them in DSH credentials or environment variables.
+- Memory, chat logs and metadata stay under the data directory you choose.
+- The workbench sends the current message, recent chat history, a compact memory summary and the attached text to the configured DSH model provider.
+- The assistant's tool list is fixed at five memory operations. It has no filesystem, shell, network or main-session tools.
+- HTTP routes require the x-memory-metabolism header and pass the host request gate when one exists.
+- Do not paste credentials, tokens or passwords into memory or chat. The console does not redact them.
 
 ## Migration from dsh-memory-palace
 
-The two plugins register the same memory tool names. Do not run both.
-
-1. Back up the profile's `package.json`, `pnpm-lock.yaml` and `cordis.patch.yml`.
-2. Dry-run the import from the console (**Settings → 从旧记忆导入 → Dry run**).
-3. Disable or remove `dsh-memory-palace` from the profile.
-4. Install this plugin, restart DSH, and run **执行导入**.
-5. Check the console counts and search a few known facts.
-6. Keep the original `~/.deepseek-harness/MEMORY.md` until you are satisfied.
-
-See [docs/MIGRATION.md](docs/MIGRATION.md) for the detailed rollback path.
+The plugin can import legacy user and workspace memory without modifying the source files. Use Settings -> Memory metabolism -> Legacy import. The import reads ~/.deepseek-harness/MEMORY.md and workspace .deepseek-harness, .workbuddy and .codebuddy memory files. It writes a dry-run report by default.
 
 ## Development
 
-```sh
-node --check index.js
-node --check client.js
-node tests/core.mjs
-node tests/api.mjs
-node tests/assistant.mjs
-npm pack --dry-run
-```
+    node tests/core.mjs
+    node tests/api.mjs
+    node tests/chat-store.mjs
+    node tests/chat-tools.mjs
+    node tests/chat-agent.mjs
+    npm pack --dry-run
 
-There is no build step. The client is a single file because the DSH client module loader does not support relative imports.
+The chat agent test uses an injected host kit, so it does not need a live DSH process.
 
 ## Credits
 
-The projection and prompt-injection architecture is derived from [dsh-memory-palace](https://github.com/lovezi0/dsh-memory-palace) (MIT). The memory dynamics, scoping, storage schema and console are new work. See [NOTICE](NOTICE).
+Architecture and projection approach informed by dsh-memory-palace (MIT). The full-page sidebar/main entry follows the dsh-github-flow slot pattern. See NOTICE.
 
 ## License
 
-MIT
+MIT.

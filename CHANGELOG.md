@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+- Full-page sidebar/main memory workbench with overview cards and a metabolism flow.
+- Independent chat threads with new, switch, rename, fork and delete.
+- Restricted in-plugin memory assistant with five memory tools and SSE streaming.
+- Chat settings for model, history budget, tool rounds and document limit.
+- Theme-aware base surfaces plus a fixed cyan/yellow/purple/green/red display palette.
+- Organizer drawer for candidates, duplicate reports and an "ask the assistant" handoff.
+- Removed the old one-shot organizer endpoints and settings tab.
+- Added chat store, tools and agent tests; updated screenshots and docs.
+
 ## 0.1.0
 
 - First public shape: Markdown store, global/project/reference scopes, project-key resolution.

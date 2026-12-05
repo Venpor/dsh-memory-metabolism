@@ -71,20 +71,26 @@ The trace records projection snapshots (file headings + ids) and search results 
 
 Limitations: the projection is a user message, not a system message. It is visible in the conversation history. This is intentional; it makes the injection auditable and survives compaction.
 
-## Organizer
+## Workbench and memory chat
 
-The **Organize** tab is an optional, user-triggered LLM path. It is not an autonomous agent loop and it does not receive tools.
+The plugin registers a sidebar entry and a full `main` view, following the same slot pattern as `dsh-github-flow`. The view contains overview cards, a metabolism flow, chat threads, an organizer drawer and a chat settings drawer. The existing Settings section remains the memory administration panel.
 
-1. The user attaches a text document (or pastes one) and writes an instruction.
-2. The server builds a compact index: project list, current project, entry ids/scopes/sections/first 180 characters.
-3. It calls `ctx.llm.stream` with the configured model (or the last session model, or the first available chat model).
-4. The model must return strict JSON: `reply` plus `operations` (`add`, `update`, `archive`, `merge`).
-5. The server validates each operation and returns them to the console. **Nothing is written yet.**
-6. The user presses **Apply changes**; the server applies the operations through the same service methods as the memory tools (backups, ids, trust/retention included).
+The chat is a custom restricted agent loop, not a DSH session:
 
-The prompt is conservative: only changes supported by the document or instruction; short atomic entries; return `operations: []` when nothing should change. A malformed response is shown as text with an error and cannot be applied.
+1. The user sends text or a text attachment in a thread.
+2. The server builds a system prompt with the current project, counts and the fixed tool rules, plus recent thread text capped by `chatHistoryChars`.
+3. It calls `ctx.llm.stream` with five tools: `memory_search`, `memory_read`, `memory_status`, `memory_consolidate`, `memory_apply`.
+4. The loop executes tool calls through the memory service only; it appends tool results and continues until `stop` or `chatMaxRounds`.
+5. Text deltas and tool events stream to the client over SSE. The assistant message and tool chips are persisted in `chats/<id>.json`.
+6. No DSH session is created, no `ctx.subagent` is used and nothing is written to the main chat.
 
-The organizer sends the document, the instruction and the memory index to the configured model provider. It is the only network path in the plugin and it is off until the user opens the tab and presses send.
+The tool executor does not import `fs` or `child_process` and does not access `ctx.tools`; a document cannot grant extra tools through prompt injection. Writes still use the same write gate, ids, backups and retention metadata as the host tools.
+
+Threads are independent and can be renamed, forked or deleted. Each thread has a project and its own history. One thread generates at a time; a second request returns 409. The stop route or a closed response aborts the loop.
+
+## Display colors
+
+Base surfaces, text, borders and inputs inherit DSH theme variables. Progress bars, gauges, stage tracks, badges and active markers use a fixed display palette (cyan, yellow, purple, green, red) so they remain legible across skins. The palette is a CSS token block in `client.js`; there is no separate color file, color theme or user color picker.
 
 ## API and request gate
 
@@ -92,7 +98,7 @@ Routes live under `/api/memory-metabolism`:
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/status` | counts, budget, project list, config |
+| GET | `/status` | counts, injected chars, total chars, project list, config |
 | GET | `/entries` | list entries, optional scope/project/status/section |
 | GET | `/trace` | recent injection trace |
 | POST | `/write` | write one entry |
@@ -102,16 +108,23 @@ Routes live under `/api/memory-metabolism`:
 | POST | `/archive` | archive an entry |
 | POST | `/consolidate` | duplicate report |
 | POST | `/import` | legacy import, dry run by default |
-| POST | `/assistant` | ask the organizer for proposed operations |
-| POST | `/assistant/apply` | apply confirmed operations |
-| GET/POST | `/config` | read/update numeric settings and `assistantModel` |
+| GET | `/chat/threads` | thread list |
+| POST | `/chat/threads` | create a thread |
+| GET | `/chat/thread?id=` | thread detail |
+| PATCH | `/chat/thread?id=` | rename or set project |
+| DELETE | `/chat/thread?id=` | delete a thread |
+| POST | `/chat/fork?id=` | fork a thread |
+| POST | `/chat/message?id=` | SSE chat turn |
+| POST | `/chat/stop?id=` | abort an active turn |
+| GET | `/chat/models` | provider/model list |
+| GET/POST | `/config` | memory thresholds and chat settings |
 
 Every request first asks the host's `connection.requestRejection` or `connection.admit`. If the host has no gate, the route falls back to loopback-only. All routes require `x-memory-metabolism: 1`; writes additionally require `application/json` and a same-origin or app-scheme origin.
 
 ## Compatibility
 
 - The server half does not hard-inject `webServer` or `webStartup`; those are optional. This is what lets a headless profile load the plugin.
-- The client half is a single file. It registers a Settings section through `slots`.
+- The client half is a single file. It registers a Settings section plus a `sidebar.panellist` entry and a `main` view through `slots`.
 - `peerDependencies` are host packages only. The plugin does not bundle `@deepseek-ai/dsh-*` packages, so pnpm cannot hoist them over the host's own copies.
 - Tool names overlap with `dsh-memory-palace`. Do not enable both.
 
@@ -121,7 +134,7 @@ Every request first asks the host's `connection.requestRejection` or `connection
 |---|---|
 | Host has no request gate | Loopback-only fallback |
 | Sidecar lost | Rebuilt with defaults; Markdown untouched |
-| LLM unavailable | No LLM calls in the core path; write/read/search still work |
+| Chat LLM unavailable | Chat shows an error; memory write/read/search still work |
 | Project key ambiguous | Falls back to the directory name; console shows the key |
 | Concurrent writes | Per-file async lock + atomic write |
 | User edits a file | Re-parsed on next read; ids preserved when the comment remains |
@@ -130,6 +143,6 @@ Every request first asks the host's `connection.requestRejection` or `connection
 
 ## Tests
 
-`tests/core.mjs` covers Markdown round-trip, write/read/search, feedback, candidate approval, FSRS decay, BM25, write-gate ordering, project marker resolution and archiving.
+`tests/core.mjs` covers Markdown round-trip, write/read/search, feedback, candidate approval, FSRS decay, BM25, write-gate ordering, project marker resolution and archiving. `tests/chat-store.mjs`, `tests/chat-tools.mjs` and `tests/chat-agent.mjs` cover thread persistence, the restricted tool executor and the streaming tool loop.
 
 The host integration (tools, projection, HTTP gate) needs a real DSH profile. Use a test profile first; the desktop profile is not the place for a first run.

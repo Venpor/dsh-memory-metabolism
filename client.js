@@ -3,7 +3,7 @@ window.__ModuleLoader__.load({
   factory: (require) => {
     const React = require('react')
     const h = React.createElement
-    const { useCallback, useEffect, useMemo, useState } = React
+    const { useCallback, useEffect, useMemo, useRef, useState } = React
     const NS = 'dsh-memory-metabolism'
 
     const DICT = {
@@ -56,6 +56,18 @@ window.__ModuleLoader__.load({
         typeFact: '事实', typePreference: '偏好', typeDecision: '决策', typePitfall: '踩坑', typeConvention: '约定', typeReference: '参考',
         useCount: '使用次数', metricTotalNote: '含归档', metricActiveNote: '可注入', metricCandidateNote: '待确认', metricFadingNote: '低强度',
         selectHint: '从左边选一条记忆看详情。',
+        wbTitle: '记忆代谢', wbSubtitle: '本地 Markdown 记忆助手', wbPlugin: '插件', wbLocal: '本地', wbMarkdown: 'Markdown',
+        wbRefresh: '刷新', wbOrganize: '整理', wbNewChat: '新建对话', wbSettings: '设置',
+        wbTotal: '记忆总量', wbActive: '活跃', wbCandidate: '候选', wbFading: '淡忘', wbInjected: '注入占用', wbTotalChars: '总字符', wbProject: '当前项目', wbThreads: '对话', wbPending: '待整理',
+        wbFlow: '代谢流程', wbWrite: '写入', wbRecall: '召回', wbArchive: '归档', wbDisputed: '争议',
+        wbChats: '对话', wbNew: '新对话', wbEmptyThreads: '还没有对话。新建一个开始。',
+        wbLocalOnly: '本地 · 仅记忆工具', wbInput: '把文档或指令发给记忆助手…', wbSend: '发送', wbStop: '停止', wbAttach: '附文本文件', wbAttached: '已附：{name}', wbRemove: '移除',
+        wbYou: '你', wbAssistant: '助手', wbThinking: '思考中…', wbNoMessages: '发第一条消息，让助手帮你整理或导入记忆。',
+        wbRename: '重命名', wbFork: 'Fork', wbDelete: '删除', wbCancel: '取消', wbSave: '保存', wbConfirmDelete: '删除这个对话？',
+        wbOrganizer: '整理记忆', wbCandidates: '候选', wbDuplicates: '重复组', wbDuplicateEntries: '涉及条目', wbFadingItems: '淡忘', wbScan: '扫描重复', wbAskOrganizer: '让助手整理', wbNoDup: '没有发现重复。', wbOrganizerHint: '先扫描，再让助手给出方案；不会自动改。',
+        wbModel: '模型', wbAuto: '自动', wbHistory: '历史预算', wbRounds: '最大工具轮数', wbDocLimit: '文档上限', wbSaveSettings: '保存设置', wbSettingsSaved: '设置已保存。', wbClose: '关闭',
+        wbProjects: '项目', wbThreadProject: '项目', wbError: '出错：{error}', wbStopped: '已停止。', wbToolSearch: '搜索记忆', wbToolRead: '读取记忆', wbToolStatus: '记忆状态', wbToolConsolidate: '重复检查', wbToolApply: '应用记忆',
+        wbTools: '工具', wbDeleteHint: '删除后不可恢复。', wbModelHint: '只用于本插件聊天，不影响主会话。',
       },
       en: {
         nav: 'Memory metabolism', title: 'Memory metabolism',
@@ -106,6 +118,18 @@ window.__ModuleLoader__.load({
         typeFact: 'Fact', typePreference: 'Preference', typeDecision: 'Decision', typePitfall: 'Pitfall', typeConvention: 'Convention', typeReference: 'Reference',
         useCount: 'Uses', metricTotalNote: 'incl. archived', metricActiveNote: 'injectable', metricCandidateNote: 'needs review', metricFadingNote: 'low strength',
         selectHint: 'Pick a memory on the left to see its details.',
+        wbTitle: 'Memory metabolism', wbSubtitle: 'Local Markdown memory assistant', wbPlugin: 'Plugin', wbLocal: 'Local', wbMarkdown: 'Markdown',
+        wbRefresh: 'Refresh', wbOrganize: 'Organize', wbNewChat: 'New chat', wbSettings: 'Settings',
+        wbTotal: 'Memories', wbActive: 'Active', wbCandidate: 'Candidates', wbFading: 'Fading', wbInjected: 'Injected', wbTotalChars: 'Total chars', wbProject: 'Current project', wbThreads: 'Chats', wbPending: 'To organize',
+        wbFlow: 'Metabolism flow', wbWrite: 'Write', wbRecall: 'Recall', wbArchive: 'Archive', wbDisputed: 'Disputed',
+        wbChats: 'Chats', wbNew: 'New chat', wbEmptyThreads: 'No conversations yet. Start one.',
+        wbLocalOnly: 'Local · memory tools only', wbInput: 'Send a document or instruction to the memory assistant…', wbSend: 'Send', wbStop: 'Stop', wbAttach: 'Attach text file', wbAttached: 'Attached: {name}', wbRemove: 'Remove',
+        wbYou: 'You', wbAssistant: 'Assistant', wbThinking: 'Thinking…', wbNoMessages: 'Send the first message to organize or import memory.',
+        wbRename: 'Rename', wbFork: 'Fork', wbDelete: 'Delete', wbCancel: 'Cancel', wbSave: 'Save', wbConfirmDelete: 'Delete this conversation?',
+        wbOrganizer: 'Organize memory', wbCandidates: 'Candidates', wbDuplicates: 'Duplicate groups', wbDuplicateEntries: 'Entries involved', wbFadingItems: 'Fading', wbScan: 'Scan duplicates', wbAskOrganizer: 'Ask the assistant', wbNoDup: 'No duplicates found.', wbOrganizerHint: 'Scan first, then ask the assistant for a plan; nothing is applied automatically.',
+        wbModel: 'Model', wbAuto: 'Auto', wbHistory: 'History budget', wbRounds: 'Max tool rounds', wbDocLimit: 'Document limit', wbSaveSettings: 'Save settings', wbSettingsSaved: 'Settings saved.', wbClose: 'Close',
+        wbProjects: 'Projects', wbThreadProject: 'Project', wbError: 'Error: {error}', wbStopped: 'Stopped.', wbToolSearch: 'Search memory', wbToolRead: 'Read memory', wbToolStatus: 'Memory status', wbToolConsolidate: 'Duplicate scan', wbToolApply: 'Apply memory',
+        wbTools: 'Tools', wbDeleteHint: 'This cannot be undone.', wbModelHint: 'Only for this plugin chat; does not affect the main session.',
       },
     }
 
@@ -184,9 +208,23 @@ window.__ModuleLoader__.load({
       '@media (max-width:900px){.mm-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-settings{grid-template-columns:1fr}.mm-signals{grid-template-columns:1fr}.mm-trace-row{grid-template-columns:1fr 1fr}}',
     ].join('\n')
 
+    async function request(path, method, body) {
+      const init = { method: method || 'GET', headers: { 'cache-control': 'no-cache', 'x-memory-metabolism': '1' } }
+      if (body !== undefined) {
+        init.headers['content-type'] = 'application/json'
+        init.body = JSON.stringify(body)
+      }
+      const response = await fetch(api(path), init)
+      const doc = await response.json().catch(() => ({}))
+      if (!response.ok || doc.ok === false) throw new Error(doc.error || 'HTTP ' + response.status)
+      return doc
+    }
+
     function api(path) {
       const relative = String(path).replace(/^\/+/, '')
-      return typeof document === 'undefined' ? '/' + relative : new URL(relative, document.baseURI).pathname
+      if (typeof document === 'undefined') return '/' + relative
+      const url = new URL(relative, document.baseURI)
+      return url.pathname + url.search
     }
 
     async function call(path, body) {
@@ -221,6 +259,102 @@ window.__ModuleLoader__.load({
     }
     function Pill({ status, text }) { return h('span', { className: 'mm-pill ' + (status || '') }, text || status) }
 
+    const WORKBENCH_CSS = [
+      '.mmx-root{--mmx-bg:var(--dsw-alias-bg-base);--mmx-surface:var(--dsw-alias-bg-layer-1);--mmx-surface-2:var(--dsw-alias-bg-layer-2);--mmx-border:var(--dsw-alias-border-l1);--mmx-text:var(--dsw-alias-label-primary);--mmx-muted:var(--dsw-alias-label-secondary);--mmx-caption:var(--dsw-alias-label-caption);--mmx-input:var(--dsw-alias-bg-module-platform);--mmx-hover:var(--dsw-alias-interactive-bg-hover);--mmx-c-cyan:#1fa9bd;--mmx-c-yellow:#c58a1a;--mmx-c-purple:#8b6ce8;--mmx-c-green:#2a9d63;--mmx-c-red:#d05252;position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100%;overflow:auto;padding:24px 30px 30px;background:var(--mmx-bg);color:var(--mmx-text);font-family:var(--dsw-font-family,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif)}',
+      '.mmx-root *{box-sizing:border-box}',
+      '.mmx-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--mmx-border);flex-wrap:wrap}',
+      '.mmx-brand{display:flex;align-items:center;gap:12px;min-width:0}',
+      '.mmx-logo{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--mmx-c-cyan),var(--mmx-c-purple));color:#fff;flex:none;box-shadow:0 2px 8px color-mix(in srgb,var(--mmx-c-purple) 22%,transparent)}',
+      '.mmx-brand h1{font-size:18px;line-height:24px;margin:0;font-weight:650;letter-spacing:.1px}',
+      '.mmx-brand p{margin:2px 0 0;color:var(--mmx-muted);font-size:11px;line-height:16px}',
+      '.mmx-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+      '.mmx-badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;border:1px solid var(--mmx-border);background:var(--mmx-surface);color:var(--mmx-muted);font-size:10px;line-height:18px;white-space:nowrap}',
+      '.mmx-badge-accent{color:var(--mmx-c-cyan);border-color:color-mix(in srgb,var(--mmx-c-cyan) 35%,var(--mmx-border));background:color-mix(in srgb,var(--mmx-c-cyan) 8%,var(--mmx-surface))}',
+      '.mmx-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}',
+      '.mmx-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 11px;border-radius:7px;border:1px solid var(--mmx-border);background:var(--mmx-surface);color:var(--mmx-text);font-size:12px;line-height:28px;cursor:pointer;white-space:nowrap}',
+      '.mmx-btn:hover:not(:disabled){background:var(--mmx-hover)}.mmx-btn:disabled{opacity:.45;cursor:default}',
+      '.mmx-btn-primary{border-color:transparent;background:var(--mmx-c-cyan);color:#fff}.mmx-btn-primary:hover:not(:disabled){filter:brightness(1.06);background:var(--mmx-c-cyan)}',
+      '.mmx-btn-org{border-color:color-mix(in srgb,var(--mmx-c-purple) 42%,var(--mmx-border));color:var(--mmx-c-purple);background:color-mix(in srgb,var(--mmx-c-purple) 8%,var(--mmx-surface))}',
+      '.mmx-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}',
+      '.mmx-card{border:1px solid var(--mmx-border);border-radius:9px;background:var(--mmx-surface);padding:13px 14px;min-width:0;position:relative;overflow:hidden}',
+      '.mmx-card:after{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--mmx-c-cyan) 35%,transparent),transparent)}',
+      '.mmx-card-label{color:var(--mmx-caption);font-size:10px;line-height:14px;text-transform:uppercase;letter-spacing:.09em;margin-bottom:5px}',
+      '.mmx-card-value{display:flex;align-items:baseline;gap:7px;font-size:24px;line-height:30px;font-weight:650;font-variant-numeric:tabular-nums}',
+      '.mmx-card-value small{font-size:11px;font-weight:500;color:var(--mmx-muted)}',
+      '.mmx-card-note{color:var(--mmx-muted);font-size:11px;line-height:16px;margin-top:5px}',
+      '.mmx-meter{height:4px;border-radius:999px;background:var(--mmx-surface-2);overflow:hidden;margin-top:9px;display:flex;gap:2px}',
+      '.mmx-meter i{display:block;height:100%;min-width:2px;border-radius:999px}',
+      '.mmx-c-cyan{background:var(--mmx-c-cyan)}.mmx-c-yellow{background:var(--mmx-c-yellow)}.mmx-c-purple{background:var(--mmx-c-purple)}.mmx-c-green{background:var(--mmx-c-green)}.mmx-c-red{background:var(--mmx-c-red)}',
+      '.mmx-ring-wrap{display:flex;align-items:center;gap:12px}',
+      '.mmx-ring{width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--mmx-c-cyan) 0 var(--mmx-pct),var(--mmx-surface-2) var(--mmx-pct) 100%);display:flex;align-items:center;justify-content:center;flex:none}',
+      '.mmx-ring span{width:40px;height:40px;border-radius:50%;background:var(--mmx-surface);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:650;color:var(--mmx-text);font-variant-numeric:tabular-nums}',
+      '.mmx-flow{border:1px solid var(--mmx-border);border-radius:9px;background:var(--mmx-surface);padding:13px 14px;margin-bottom:12px}',
+      '.mmx-flow-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}',
+      '.mmx-flow-title{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mmx-caption)}',
+      '.mmx-flow-note{font-size:10px;color:var(--mmx-caption)}',
+      '.mmx-stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}',
+      '.mmx-stage{min-width:0}',
+      '.mmx-stage-label{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--mmx-muted);margin-bottom:5px}',
+      '.mmx-stage-label b{color:var(--mmx-text);font-weight:600;font-variant-numeric:tabular-nums}',
+      '.mmx-stage-track{height:5px;border-radius:999px;background:var(--mmx-surface-2);overflow:hidden}',
+      '.mmx-stage-track i{display:block;height:100%;border-radius:999px;min-width:2px}',
+      '.mmx-workbench{display:grid;grid-template-columns:250px minmax(0,1fr);border:1px solid var(--mmx-border);border-radius:11px;background:var(--mmx-surface);overflow:hidden;min-height:540px;height:min(700px,calc(100vh - 350px))}',
+      '.mmx-rail{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--mmx-border);background:var(--mmx-surface-2)}',
+      '.mmx-rail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mmx-caption)}',
+      '.mmx-rail-new{height:24px;padding:0 8px;border-radius:6px;border:1px solid var(--mmx-border);background:var(--mmx-surface);color:var(--mmx-muted);font-size:11px;cursor:pointer}',
+      '.mmx-rail-new:hover{color:var(--mmx-text);background:var(--mmx-hover)}',
+      '.mmx-thread-list{display:flex;flex-direction:column;gap:2px;overflow:auto;padding:0 6px 8px;flex:1}',
+      '.mmx-thread{display:flex;align-items:center;gap:7px;width:100%;padding:8px 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--mmx-text);text-align:left;cursor:pointer;min-width:0}',
+      '.mmx-thread:hover{background:var(--mmx-hover)}.mmx-thread.on{border-color:color-mix(in srgb,var(--mmx-c-cyan) 35%,var(--mmx-border));background:color-mix(in srgb,var(--mmx-c-cyan) 7%,var(--mmx-surface))}',
+      '.mmx-thread-main{min-width:0;flex:1}.mmx-thread-title{font-size:12px;line-height:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mmx-thread-meta{font-size:10px;line-height:14px;color:var(--mmx-caption);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mmx-thread-dot{width:6px;height:6px;border-radius:50%;background:var(--mmx-c-cyan);flex:none;visibility:hidden}.mmx-thread.on .mmx-thread-dot{visibility:visible}',
+      '.mmx-rail-foot{margin-top:auto;padding:10px 12px;border-top:1px solid var(--mmx-border);color:var(--mmx-caption);font-size:10px;line-height:15px;display:flex;align-items:center;gap:6px}',
+      '.mmx-chat{display:flex;flex-direction:column;min-width:0;min-height:0}',
+      '.mmx-chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--mmx-border);min-height:48px;flex-wrap:wrap}',
+      '.mmx-chat-title{font-size:13px;line-height:18px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52%}',
+      '.mmx-chat-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}',
+      '.mmx-chat-body{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-height:0}',
+      '.mmx-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mmx-muted);font-size:12px;text-align:center;padding:30px}',
+      '.mmx-msg{max-width:86%;border:1px solid var(--mmx-border);border-radius:9px;padding:9px 11px;background:var(--mmx-surface);font-size:12px;line-height:19px;white-space:pre-wrap;overflow-wrap:anywhere}',
+      '.mmx-msg.user{align-self:flex-end;background:color-mix(in srgb,var(--mmx-c-cyan) 8%,var(--mmx-surface));border-color:color-mix(in srgb,var(--mmx-c-cyan) 26%,var(--mmx-border))}',
+      '.mmx-msg.assistant{align-self:flex-start}.mmx-msg-role{font-size:10px;line-height:14px;color:var(--mmx-caption);margin-bottom:3px}',
+      '.mmx-msg code{font-family:var(--dsw-font-mono,Consolas,monospace);background:var(--mmx-surface-2);padding:1px 4px;border-radius:4px}',
+      '.mmx-msg pre{margin:6px 0 0;padding:8px;border-radius:7px;background:var(--mmx-surface-2);overflow:auto;font-family:var(--dsw-font-mono,Consolas,monospace);font-size:11px;line-height:16px}',
+      '.mmx-tool-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}',
+      '.mmx-chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:999px;font-size:10px;line-height:18px;background:var(--mmx-surface-2);color:var(--mmx-muted);border:1px solid var(--mmx-border)}',
+      '.mmx-chip.ok{color:var(--mmx-c-green);border-color:color-mix(in srgb,var(--mmx-c-green) 30%,var(--mmx-border))}',
+      '.mmx-chip.err{color:var(--mmx-c-red);border-color:color-mix(in srgb,var(--mmx-c-red) 30%,var(--mmx-border))}',
+      '.mmx-typing{display:inline-flex;align-items:center;gap:4px;color:var(--mmx-caption);font-size:11px}.mmx-typing i{width:4px;height:4px;border-radius:50%;background:var(--mmx-c-cyan);animation:mmx-pulse 1s infinite}.mmx-typing i:nth-child(2){animation-delay:.15s}.mmx-typing i:nth-child(3){animation-delay:.3s}',
+      '@keyframes mmx-pulse{0%,80%,100%{opacity:.25}40%{opacity:1}}',
+      '.mmx-composer{border-top:1px solid var(--mmx-border);padding:10px 14px 8px;background:var(--mmx-surface)}',
+      '.mmx-composer textarea{width:100%;min-height:44px;max-height:130px;resize:vertical;border:1px solid var(--mmx-border);border-radius:8px;background:var(--mmx-bg);color:var(--mmx-text);padding:8px 10px;font:inherit;font-size:12px;line-height:18px;outline:none}',
+      '.mmx-composer textarea:focus{border-color:color-mix(in srgb,var(--mmx-c-cyan) 45%,var(--mmx-border))}',
+      '.mmx-composer-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:7px}',
+      '.mmx-composer-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;color:var(--mmx-caption);font-size:10px;line-height:14px;flex-wrap:wrap}',
+      '.mmx-file{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:6px;background:var(--mmx-surface-2);border:1px solid var(--mmx-border);color:var(--mmx-muted);font-size:10px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mmx-drawer{position:fixed;top:0;right:0;bottom:0;width:380px;max-width:94vw;background:var(--mmx-surface);border-left:1px solid var(--mmx-border);box-shadow:-10px 0 30px rgba(0,0,0,.18);z-index:80;display:flex;flex-direction:column}',
+      '.mmx-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border-bottom:1px solid var(--mmx-border)}',
+      '.mmx-drawer-title{font-size:13px;font-weight:600}.mmx-drawer-body{overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}',
+      '.mmx-drawer-close{width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--mmx-muted);cursor:pointer;font-size:16px}.mmx-drawer-close:hover{background:var(--mmx-hover);color:var(--mmx-text)}',
+      '.mmx-field{display:flex;flex-direction:column;gap:4px}.mmx-field label{font-size:11px;color:var(--mmx-muted)}',
+      '.mmx-field input,.mmx-field select{height:30px;border:1px solid var(--mmx-border);border-radius:7px;background:var(--mmx-bg);color:var(--mmx-text);padding:0 8px;font:inherit;font-size:12px}',
+      '.mmx-section{border:1px solid var(--mmx-border);border-radius:8px;padding:10px;background:var(--mmx-surface-2)}',
+      '.mmx-section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mmx-caption);margin-bottom:6px}',
+      '.mmx-kv{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;line-height:20px}',
+      '.mmx-kv b{font-variant-numeric:tabular-nums}.mmx-kv .mmx-c-cyan-text{color:var(--mmx-c-cyan)}.mmx-kv .mmx-c-yellow-text{color:var(--mmx-c-yellow)}.mmx-kv .mmx-c-purple-text{color:var(--mmx-c-purple)}.mmx-kv .mmx-c-green-text{color:var(--mmx-c-green)}',
+      '.mmx-list{display:flex;flex-direction:column;gap:5px;max-height:260px;overflow:auto}',
+      '.mmx-list-item{border-bottom:1px solid var(--mmx-border);padding:5px 0;font-size:11px;line-height:16px;color:var(--mmx-muted)}.mmx-list-item:last-child{border-bottom:0}',
+      '.mmx-modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}',
+      '.mmx-modal{width:min(420px,100%);border:1px solid var(--mmx-border);border-radius:10px;background:var(--mmx-surface);padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.25)}',
+      '.mmx-modal h3{margin:0;font-size:14px}.mmx-modal p{margin:0;font-size:12px;line-height:18px;color:var(--mmx-muted)}',
+      '.mmx-modal input{height:30px;border:1px solid var(--mmx-border);border-radius:7px;background:var(--mmx-bg);color:var(--mmx-text);padding:0 8px;font:inherit;font-size:12px}',
+      '.mmx-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.mmx-right{margin-left:auto}',
+      '.mmx-notice{padding:7px 10px;border-radius:7px;border:1px solid var(--mmx-border);background:var(--mmx-surface-2);color:var(--mmx-muted);font-size:11px;line-height:16px}',
+      '.mmx-notice.err{color:var(--mmx-c-red);border-color:color-mix(in srgb,var(--mmx-c-red) 30%,var(--mmx-border))}',
+      '@media (max-width:1000px){.mmx-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.mmx-workbench{grid-template-columns:220px minmax(0,1fr)}}',
+      '@media (max-width:760px){.mmx-root{padding:16px}.mmx-workbench{grid-template-columns:1fr;height:auto;min-height:560px}.mmx-rail{max-height:180px;border-right:0;border-bottom:1px solid var(--mmx-border)}.mmx-thread-list{flex-direction:column}.mmx-overview{grid-template-columns:1fr}.mmx-stages{grid-template-columns:repeat(3,minmax(0,1fr))}.mmx-actions{justify-content:flex-start}.mmx-chat-body{padding:12px}.mmx-msg{max-width:94%}}',
+    ].join('\n')
+
     function MemoryConsole(props) {
       const t = typeof props?.t === 'function' ? props.t : (key) => DICT.zh[key] ?? key
       const tr = (key, vars) => interpolate(t(key), vars || {})
@@ -243,148 +377,6 @@ window.__ModuleLoader__.load({
       const [importReport, setImportReport] = useState(null)
       const [dupReport, setDupReport] = useState(null)
       const [importCwd, setImportCwd] = useState('')
-      const [assistantInput, setAssistantInput] = useState('')
-      const [assistantDoc, setAssistantDoc] = useState('')
-      const [assistantDocName, setAssistantDocName] = useState('')
-      const [assistantMessages, setAssistantMessages] = useState([])
-      const [assistantOps, setAssistantOps] = useState([])
-      const [assistantModel, setAssistantModel] = useState('')
-      const [assistantBusy, setAssistantBusy] = useState('')
-
-      useEffect(() => {
-        if (!status) return
-        setDraft((prev) => prev.project === '' ? { ...prev, project: status.lastProject || (status.projects && status.projects[0]) || '' } : prev)
-      }, [status])
-
-      const load = useCallback(async () => {
-        setLoading(true)
-        try {
-          const [s, e, trc] = await Promise.all([
-            call('/api/memory-metabolism/status'),
-            call('/api/memory-metabolism/entries'),
-            call('/api/memory-metabolism/trace'),
-          ])
-          setStatus(s); setEntries(e.entries || []); setTrace(trc.trace || []); setSettings({ ...(s.config || {}) }); setNotice(null)
-        } catch (error) {
-          setNotice({ kind: 'err', text: tr('error', { error: error.message }) })
-        } finally { setLoading(false) }
-      }, [])
-      useEffect(() => { void load() }, [load])
-
-      const selected = useMemo(() => entries.find((entry) => entry.id === selectedId) ?? null, [entries, selectedId])
-      const candidates = useMemo(() => entries.filter((entry) => entry.status === 'candidate'), [entries])
-      const visible = useMemo(() => {
-        let list = entries
-        if (filter !== 'all') list = list.filter((entry) => entry.status === filter)
-        const q = query.trim().toLowerCase()
-        if (q !== '') list = list.filter((entry) => (entry.text + ' ' + entry.section + ' ' + entry.key).toLowerCase().includes(q))
-        return list
-      }, [entries, filter, query])
-
-      const feedback = async (id, signal) => {
-        try { setBusy('feedback:' + id); await call('/api/memory-metabolism/feedback', { id, signal }); setNotice({ kind: 'ok', text: tr('feedbackDone') }); await load() }
-        catch (error) { setNotice({ kind: 'err', text: tr('error', { error: error.message }) }) }
-        finally { setBusy('') }
-      }
-      const archive = async (id) => {
-        try { setBusy('archive:' + id); await call('/api/memory-metabolism/archive', { id }); setNotice({ kind: 'ok', text: tr('archivedOne', { id }) }); if (selectedId === id) setSelectedId(null); await load() }
-        catch (error) { setNotice({ kind: 'err', text: tr('error', { error: error.message }) }) }
-        finally { setBusy('') }
-      }
-      const approve = async (id) => {
-        try { setBusy('approve:' + id); await call('/api/memory-metabolism/approve', { id }); setNotice({ kind: 'ok', text: tr('saved', { id }) }); await load() }
-        catch (error) { setNotice({ kind: 'err', text: tr('error', { error: error.message }) }) }
-        finally { setBusy('') }
-      }
-      const saveNew = async () => {
-        try { setBusy('save'); const doc = await call('/api/memory-metabolism/write', { content: draft.content, scope: draft.scope, section: draft.section || undefined, project: draft.scope === 'project' ? draft.project : undefined }); setNotice({ kind: 'ok', text: tr('saved', { id: doc.entry?.id || '' }) }); setDraft({ content: '', scope: 'project', section: '', project: draft.project }); setFormOpen(false); if (doc.entry?.id) setSelectedId(doc.entry.id); await load() }
-        catch (error) { setNotice({ kind: 'err', text: tr('error', { error: error.message }) }) }
-        finally { setBusy('') }
-      }
-      const saveEdit = async () => {
-        if (!editing) return
-        try { setBusy('edit'); await call('/api/memory-metabolism/update', { id: editing.id, text: editText, section: editSection || editing.section }); setNotice({ kind: 'ok', text: tr('saved', { id: editing.id }) }); setEditing(null); await load() }
-        catch (error) { setNotice({ kind: 'err', text: tr('error', { error: error.message }) }) }
-        finally { setBusy('') }
-      }
-      const saveSettings = async () => {
-        try { setBusy('settings'); await call('/api/memory-metabolism/config', settings); setNotice({ kind: 'ok', text: tr('settingsSaved') }); await load() }
-        catch (error) { setNotice({ kind: 'err', text: tr('error', { error: error.message }) }) }
-        finally { setBusy('') }
-      }
-      const runImport = async (dryRun) => {
-        try { setBusy(dryRun ? 'import-dry' : 'import-run'); const doc = await call('/api/memory-metabolism/import', { dryRun, cwd: importCwd.trim() || undefined }); setImportReport(doc); setNotice({ kind: 'ok', text: tr('importReport', { sources: doc.sources?.length || 0, imported: doc.imported || 0, skipped: doc.skippedDuplicates || 0 }) }); if (!dryRun) await load() }
-        catch (error) { setNotice({ kind: 'err', text: tr('error', { error: error.message }) }) }
-        finally { setBusy('') }
-      }
-      const runConsolidation = async () => {
-        try { setBusy('consolidate'); const doc = await call('/api/memory-metabolism/consolidate', {}); setDupReport(doc); setNotice({ kind: 'ok', text: doc.duplicateGroups?.length ? tr('duplicateReport', { groups: doc.duplicateGroups.length, entries: doc.duplicateEntries }) : tr('noDuplicates') }) }
-        catch (error) { setNotice({ kind: 'err', text: tr('error', { error: error.message }) }) }
-        finally { setBusy('') }
-      }
-
-      const sendAssistant = async () => {
-        const message = assistantInput.trim()
-        if (message === '' && assistantDoc.trim() === '') return
-        setAssistantBusy('send')
-        setAssistantMessages((prev) => [...prev, { role: 'user', text: message || t('organizerDoc', { name: assistantDocName || 'document' }) }])
-        try {
-          const doc = await call('/api/memory-metabolism/assistant', {
-            message,
-            document: assistantDoc || undefined,
-            project: status?.lastProject || undefined,
-            history: assistantMessages.slice(-8).map((item) => ({ role: item.role, text: item.text })),
-          })
-          setAssistantOps(doc.operations || [])
-          setAssistantModel(doc.model || '')
-          const suffix = Array.isArray(doc.warnings) && doc.warnings.length ? '\n\n(' + doc.warnings.join('; ') + ')' : ''
-          setAssistantMessages((prev) => [...prev, { role: 'assistant', text: (doc.reply || t('organizerNoOps')) + suffix }])
-          setAssistantInput('')
-          setAssistantDoc('')
-          setAssistantDocName('')
-        } catch (error) {
-          setAssistantMessages((prev) => [...prev, { role: 'assistant', text: tr('error', { error: error.message }) }])
-        } finally {
-          setAssistantBusy('')
-        }
-      }
-      const applyAssistant = async () => {
-        if (assistantOps.length === 0) return
-        setAssistantBusy('apply')
-        try {
-          const doc = await call('/api/memory-metabolism/assistant/apply', {
-            operations: assistantOps,
-            project: status?.lastProject || undefined,
-          })
-          const ok = (doc.results || []).filter((item) => item.ok).length
-          setNotice({ kind: 'ok', text: tr('organizerApplied', { ok, total: assistantOps.length }) })
-          setAssistantMessages((prev) => [...prev, { role: 'assistant', text: tr('organizerApplied', { ok, total: assistantOps.length }) }])
-          setAssistantOps([])
-          await load()
-        } catch (error) {
-          setNotice({ kind: 'err', text: tr('error', { error: error.message }) })
-        } finally {
-          setAssistantBusy('')
-        }
-      }
-      const discardAssistant = () => setAssistantOps([])
-      const clearAssistant = () => {
-        setAssistantMessages([])
-        setAssistantOps([])
-        setAssistantInput('')
-        setAssistantDoc('')
-        setAssistantDocName('')
-        setAssistantModel('')
-      }
-      const pickAssistantDoc = async (event) => {
-        const file = event.target.files?.[0]
-        if (!file) return
-        const text = await file.text()
-        setAssistantDoc(text)
-        setAssistantDocName(file.name)
-        event.target.value = ''
-      }
-
       const budget = status?.budget || 1
       const used = status?.chars || 0
       const usedRatio = used / Math.max(1, budget)
@@ -450,7 +442,6 @@ window.__ModuleLoader__.load({
           h('button', { className: 'mm-tab' + (tab === 'memory' ? ' on' : ''), onClick: () => setTab('memory') }, t('tabMemory')),
           h('button', { className: 'mm-tab' + (tab === 'candidates' ? ' on' : ''), onClick: () => setTab('candidates') }, t('tabCandidates') + ' (' + candidates.length + ')'),
           h('button', { className: 'mm-tab' + (tab === 'session' ? ' on' : ''), onClick: () => setTab('session') }, t('tabSession')),
-          h('button', { className: 'mm-tab' + (tab === 'organizer' ? ' on' : ''), onClick: () => setTab('organizer') }, t('tabOrganizer')),
           h('button', { className: 'mm-tab' + (tab === 'settings' ? ' on' : ''), onClick: () => setTab('settings') }, t('tabSettings')),
         ),
         tab === 'memory' ? h('div', null,
@@ -496,44 +487,6 @@ window.__ModuleLoader__.load({
             h('div', { className: 'mm-trace-row' }, h('b', null, t('traceTime')), h('b', null, t('traceProject')), h('b', null, t('traceCount')), h('b', null, t('traceIds'))),
             trace.slice().reverse().map((row, index) => h('div', { className: 'mm-trace-row', key: index }, h('span', null, shortDate(row.time)), h('span', null, row.project || '—'), h('span', null, String((row.ids || []).length)), h('span', null, (row.ids || []).slice(0, 6).join(', ') + ((row.ids || []).length > 6 ? '…' : ''))))),
         ) : null,
-        tab === 'organizer' ? h('div', null,
-          h('div', { className: 'mm-hint', style: { marginBottom: 8 } }, t('organizerHint')),
-          h('div', { className: 'mm-notice', style: { marginBottom: 10 } }, t('organizerWarning')),
-          h('div', { className: 'mm-chat' },
-            assistantMessages.length === 0
-              ? h('div', { className: 'mm-empty' }, t('organizerEmpty'))
-              : assistantMessages.map((message, index) => h('div', { key: index, className: 'mm-bubble ' + (message.role === 'user' ? 'user' : 'assistant') },
-                  h('div', { className: 'mm-bubble-role' }, message.role === 'user' ? t('organizerUser') : t('organizerAssistant')),
-                  h('div', { className: 'mm-detail-text' }, message.text),
-                )),
-          ),
-          assistantOps.length > 0 ? h('div', { className: 'mm-ops' },
-            h('div', { className: 'mm-label' }, t('organizerOps')),
-            assistantOps.map((operation, index) => h('div', { key: index, className: 'mm-op' },
-              h('b', null, operation.op),
-              h('span', null, ' ' + (operation.op === 'merge' ? (operation.ids || []).join(' + ') : (operation.id || operation.section || ''))),
-              h('div', { className: 'mm-hint' }, String(operation.content || operation.text || operation.reason || '').slice(0, 260)),
-            )),
-            h('div', { className: 'mm-row' },
-              h('button', { className: 'mm-btn mm-btn-primary', disabled: assistantBusy !== '', onClick: () => void applyAssistant() }, t('organizerApply')),
-              h('button', { className: 'mm-btn', onClick: discardAssistant }, t('organizerDiscard')),
-            ),
-          ) : null,
-          h('div', { className: 'mm-form' },
-            assistantDocName ? h('div', { className: 'mm-row' },
-              h('span', { className: 'mm-hint' }, tr('organizerDoc', { name: assistantDocName })),
-              h('button', { className: 'mm-mini', onClick: () => { setAssistantDoc(''); setAssistantDocName('') } }, t('organizerClearDoc')),
-            ) : null,
-            h('textarea', { className: 'mm-textarea', placeholder: t('organizerPlaceholder'), value: assistantInput, onChange: (event) => setAssistantInput(event.target.value) }),
-            h('div', { className: 'mm-row' },
-              h('label', { className: 'mm-btn', style: { cursor: 'pointer' } }, t('organizerAttach'),
-                h('input', { type: 'file', accept: '.md,.txt,.json,.csv,text/plain,text/markdown,application/json', style: { display: 'none' }, onChange: (event) => void pickAssistantDoc(event) })),
-              h('button', { className: 'mm-btn mm-btn-primary', disabled: assistantBusy !== '', onClick: () => void sendAssistant() }, assistantBusy === 'send' ? t('organizerBusy') : t('organizerSend')),
-              h('button', { className: 'mm-btn', onClick: clearAssistant }, t('organizerClearChat')),
-              assistantModel ? h('span', { className: 'mm-hint' }, tr('organizerModel', { model: assistantModel })) : null,
-            ),
-          ),
-        ) : null,
         tab === 'settings' ? h('div', null,
           h('div', { className: 'mm-settings' },
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('writeThreshold')), h('input', { className: 'mm-input', type: 'number', step: '0.01', min: '0', max: '1', value: settings.writeThreshold ?? '', onChange: (event) => setSettings({ ...settings, writeThreshold: Number(event.target.value) }) })),
@@ -542,8 +495,6 @@ window.__ModuleLoader__.load({
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('retrieveTopK')), h('input', { className: 'mm-input', type: 'number', min: '1', step: '1', value: settings.retrieveTopK ?? '', onChange: (event) => setSettings({ ...settings, retrieveTopK: Number(event.target.value) }) })),
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('staleDays')), h('input', { className: 'mm-input', type: 'number', min: '1', step: '1', value: settings.staleDays ?? '', onChange: (event) => setSettings({ ...settings, staleDays: Number(event.target.value) }) })),
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('archiveRetrievability')), h('input', { className: 'mm-input', type: 'number', step: '0.01', min: '0', max: '1', value: settings.archiveRetrievability ?? '', onChange: (event) => setSettings({ ...settings, archiveRetrievability: Number(event.target.value) }) })),
-            h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('assistantModel')), h('input', { className: 'mm-input', value: settings.assistantModel ?? '', placeholder: 'provider/model', onChange: (event) => setSettings({ ...settings, assistantModel: event.target.value }) })),
-            h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('assistantMaxInputChars')), h('input', { className: 'mm-input', type: 'number', min: '1000', step: '1000', value: settings.assistantMaxInputChars ?? '', onChange: (event) => setSettings({ ...settings, assistantMaxInputChars: Number(event.target.value) }) })),
           ),
           h('div', { className: 'mm-row', style: { marginTop: 10 } }, h('button', { className: 'mm-btn mm-btn-primary', disabled: busy !== '', onClick: () => void saveSettings() }, t('saveSettings')), h('span', { className: 'mm-hint' }, status?.dataDir || '')),
           h('div', { className: 'mm-danger-zone' },
@@ -567,6 +518,507 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function MemorySidebarIcon(props) {
+      const size = props && typeof props.size === 'number' ? props.size : 16
+      return h('svg', { viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', strokeWidth: '1.8', style: { flexShrink: 0, display: 'inline-block', verticalAlign: 'middle' } },
+        h('path', { d: 'M9.5 4.5a3.5 3.5 0 0 0-3.5 3.5v1.2a3 3 0 0 0-1.6 5.4V16a3.5 3.5 0 0 0 3.5 3.5h1.2a3 3 0 0 0 5.8 0h1.2a3.5 3.5 0 0 0 3.5-3.5v-1.4a3 3 0 0 0-1.6-5.4V8a3.5 3.5 0 0 0-3.5-3.5h-1.2a3 3 0 0 0-5.8 0Z' }),
+        h('path', { d: 'M9 9h.01M15 9h.01M9.5 14c.8.8 1.7 1.2 2.5 1.2s1.7-.4 2.5-1.2' }),
+      )
+    }
+
+    function renderRichText(text) {
+      const fence = String.fromCharCode(96).repeat(3)
+      const parts = String(text || '').split(fence)
+      return parts.map((part, index) => index % 2 === 1
+        ? h('pre', { key: index }, h('code', null, part.replace(/^\w+\n/, '')))
+        : h('span', { key: index }, part))
+    }
+
+    function toolLabel(t, name) {
+      const map = { memory_search: 'wbToolSearch', memory_read: 'wbToolRead', memory_status: 'wbToolStatus', memory_consolidate: 'wbToolConsolidate', memory_apply: 'wbToolApply' }
+      return t(map[name] || name)
+    }
+
+    function MemoryChatMessage({ message, t }) {
+      const tools = Array.isArray(message.tools) ? message.tools : []
+      const isAssistant = message.role !== 'user'
+      return h('div', { className: 'mmx-msg ' + (isAssistant ? 'assistant' : 'user') },
+        h('div', { className: 'mmx-msg-role' }, isAssistant ? t('wbAssistant') : t('wbYou')),
+        h('div', null, renderRichText(message.text || (isAssistant && message.error ? message.error : ''))),
+        tools.length ? h('div', { className: 'mmx-tool-chips' }, tools.map((tool, index) => h('span', { key: index, className: 'mmx-chip ' + (tool.ok ? 'ok' : 'err'), title: tool.summary || '' }, toolLabel(t, tool.name)))) : null,
+      )
+    }
+
+    function MemoryWorkbench(props) {
+      const t = typeof props?.t === 'function' ? props.t : (key) => DICT.zh[key] ?? key
+      const tx = (key, vars) => interpolate(t(key), vars || {})
+      const [status, setStatus] = useState(null)
+      const [threads, setThreads] = useState([])
+      const [thread, setThread] = useState(null)
+      const [activeId, setActiveId] = useState('')
+      const [messages, setMessages] = useState([])
+      const [loading, setLoading] = useState(true)
+      const [streaming, setStreaming] = useState(false)
+      const [input, setInput] = useState('')
+      const [doc, setDoc] = useState(null)
+      const [models, setModels] = useState([])
+      const [settings, setSettings] = useState({})
+      const [drawer, setDrawer] = useState('')
+      const [notice, setNotice] = useState(null)
+      const [modal, setModal] = useState(null)
+      const [orgReport, setOrgReport] = useState(null)
+      const [orgBusy, setOrgBusy] = useState(false)
+      const abortRef = useRef(null)
+      const bodyRef = useRef(null)
+      const activeRef = useRef('')
+      const streamingRef = useRef(false)
+
+      useEffect(() => { streamingRef.current = streaming }, [streaming])
+
+      const loadAll = useCallback(async () => {
+        setLoading(true)
+        try {
+          const state = await call('/api/memory-metabolism/status')
+          const list = await call('/api/memory-metabolism/chat/threads')
+          const modelDoc = await call('/api/memory-metabolism/chat/models').catch(() => ({ providers: [] }))
+          setStatus(state)
+          setSettings({ ...(state.config || {}) })
+          setModels(modelDoc.providers || [])
+          const items = list.threads || []
+          setThreads(items)
+          const nextId = activeRef.current || items[0]?.id || ''
+          if (nextId) {
+            const detail = await call('/api/memory-metabolism/chat/thread?id=' + encodeURIComponent(nextId))
+            activeRef.current = nextId
+            setActiveId(nextId)
+            setThread(detail.thread)
+            setMessages(detail.thread.messages || [])
+          } else {
+            const created = await call('/api/memory-metabolism/chat/threads', { project: state.lastProject })
+            activeRef.current = created.thread.id
+            setThreads([created.thread])
+            setActiveId(created.thread.id)
+            setThread(created.thread)
+            setMessages([])
+          }
+          setNotice(null)
+        } catch (error) {
+          setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) })
+        } finally {
+          setLoading(false)
+        }
+      }, [])
+
+      useEffect(() => { void loadAll() }, [loadAll])
+
+      useEffect(() => {
+        if (!bodyRef.current) return
+        bodyRef.current.scrollTop = bodyRef.current.scrollHeight
+      }, [messages])
+
+      useEffect(() => () => { try { abortRef.current?.abort() } catch { /* noop */ } }, [])
+
+      const selectThread = async (id) => {
+        if (!id || id === activeId) return
+        if (streamingRef.current) await stop()
+        try {
+          const detail = await call('/api/memory-metabolism/chat/thread?id=' + encodeURIComponent(id))
+          activeRef.current = id
+          setActiveId(id)
+          setThread(detail.thread)
+          setMessages(detail.thread.messages || [])
+          setNotice(null)
+        } catch (error) {
+          setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) })
+        }
+      }
+
+      const createThread = async (title) => {
+        const created = await call('/api/memory-metabolism/chat/threads', { title, project: status?.lastProject })
+        activeRef.current = created.thread.id
+        setThreads((prev) => [created.thread, ...prev])
+        setActiveId(created.thread.id)
+        setThread(created.thread)
+        setMessages([])
+        setNotice(null)
+        return created.thread
+      }
+
+      const stop = async () => {
+        try { abortRef.current?.abort() } catch { /* noop */ }
+        try { if (activeRef.current) await call('/api/memory-metabolism/chat/stop?id=' + encodeURIComponent(activeRef.current), {}) } catch { /* noop */ }
+        setStreaming(false)
+        setNotice({ kind: 'ok', text: t('wbStopped') })
+      }
+
+      const send = async () => {
+        const text = input.trim()
+        const document = doc?.text || ''
+        if (streamingRef.current || (!text && !document) || !activeRef.current) return
+        const placeholder = { id: 'stream-' + Date.now(), role: 'assistant', text: '', tools: [] }
+        setMessages((prev) => [...prev, { role: 'user', text: text || tx('wbAttached', { name: doc?.name || 'document' }), attachment: doc ? { name: doc.name, chars: doc.text.length } : undefined }, placeholder])
+        setStreaming(true)
+        setNotice(null)
+        setInput('')
+        const attached = doc
+        setDoc(null)
+        const controller = new AbortController()
+        abortRef.current = controller
+        try {
+          const response = await fetch(api('/api/memory-metabolism/chat/message?id=' + encodeURIComponent(activeRef.current)), {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-memory-metabolism': '1', 'cache-control': 'no-cache' },
+            body: JSON.stringify({ text, document: document || undefined, name: attached?.name }),
+            signal: controller.signal,
+          })
+          if (!response.ok) {
+            const body = await response.json().catch(() => ({}))
+            throw new Error(body.error || 'HTTP ' + response.status)
+          }
+          if (!response.body) throw new Error('streaming response is unavailable')
+          const reader = response.body.getReader()
+          const decoder = new TextDecoder()
+          let buffer = ''
+          let done = false
+          while (!done) {
+            const read = await reader.read()
+            if (read.done) break
+            buffer += decoder.decode(read.value, { stream: true })
+            let index = buffer.indexOf('\n\n')
+            while (index >= 0) {
+              const block = buffer.slice(0, index)
+              buffer = buffer.slice(index + 2)
+              const data = block.split('\n').filter((line) => line.startsWith('data:')).map((line) => line.slice(5).trim()).join('\n')
+              if (data) {
+                let event
+                try { event = JSON.parse(data) } catch { event = null }
+                if (event) {
+                  if (event.type === 'delta' && event.text) {
+                    setMessages((prev) => prev.map((message) => message.id === placeholder.id ? { ...message, text: (message.text || '') + event.text } : message))
+                  } else if (event.type === 'tool-start') {
+                    setMessages((prev) => prev.map((message) => message.id === placeholder.id ? { ...message, tools: [...(message.tools || []), { name: event.name, ok: true, summary: t('wbThinking') }] } : message))
+                  } else if (event.type === 'tool-end') {
+                    setMessages((prev) => prev.map((message) => {
+                      if (message.id !== placeholder.id) return message
+                      const tools = [...(message.tools || [])]
+                      for (let i = tools.length - 1; i >= 0; i--) {
+                        if (tools[i].name === event.name) { tools[i] = { name: event.name, ok: event.ok !== false, summary: event.summary || '' }; break }
+                      }
+                      return { ...message, tools }
+                    }))
+                  } else if (event.type === 'assistant-done' && event.message) {
+                    setMessages((prev) => prev.map((message) => message.id === placeholder.id ? event.message : message))
+                  } else if (event.type === 'thread' && event.thread) {
+                    setThread((prev) => prev ? { ...prev, title: event.thread.title, project: event.thread.project } : prev)
+                    setThreads((prev) => prev.map((item) => item.id === event.thread.id ? { ...item, title: event.thread.title, updatedAt: event.thread.updatedAt } : item))
+                  } else if (event.type === 'error' && event.message) {
+                    setNotice({ kind: 'err', text: tx('wbError', { error: event.message }) })
+                  } else if (event.type === 'done') {
+                    done = true
+                  }
+                }
+              }
+              index = buffer.indexOf('\n\n')
+            }
+          }
+        } catch (error) {
+          if (error?.name !== 'AbortError') setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) })
+        } finally {
+          abortRef.current = null
+          setStreaming(false)
+          try {
+            const detail = await call('/api/memory-metabolism/chat/thread?id=' + encodeURIComponent(activeRef.current))
+            setThread(detail.thread)
+            setMessages(detail.thread.messages || [])
+            const list = await call('/api/memory-metabolism/chat/threads')
+            setThreads(list.threads || [])
+            const state = await call('/api/memory-metabolism/status')
+            setStatus(state)
+          } catch { /* best effort */ }
+        }
+      }
+
+      const openThreadMenu = (item) => setModal({ kind: 'actions', id: item.id, title: item.title })
+      const renameThread = async () => {
+        if (modal?.kind !== 'rename') return
+        try {
+          await request('/api/memory-metabolism/chat/thread?id=' + encodeURIComponent(modal.id), 'PATCH', { title: modal.value })
+          const list = await call('/api/memory-metabolism/chat/threads')
+          setThreads(list.threads || [])
+          setThread((prev) => prev && prev.id === modal.id ? { ...prev, title: modal.value } : prev)
+          setModal(null)
+        } catch (error) { setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) }) }
+      }
+      const deleteThread = async () => {
+        if (modal?.kind !== 'delete') return
+        const deleted = modal.id
+        try {
+          await request('/api/memory-metabolism/chat/thread?id=' + encodeURIComponent(deleted), 'DELETE')
+          setModal(null)
+          const remaining = threads.filter((item) => item.id !== deleted)
+          setThreads(remaining)
+          if (remaining[0]) {
+            const detail = await call('/api/memory-metabolism/chat/thread?id=' + encodeURIComponent(remaining[0].id))
+            activeRef.current = remaining[0].id
+            setActiveId(remaining[0].id)
+            setThread(detail.thread)
+            setMessages(detail.thread.messages || [])
+          } else {
+            await createThread()
+          }
+        } catch (error) { setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) }) }
+      }
+      const forkThread = async (item) => {
+        try {
+          const result = await call('/api/memory-metabolism/chat/fork?id=' + encodeURIComponent(item.id), {})
+          await loadAll()
+          await selectThread(result.thread.id)
+          setModal(null)
+        } catch (error) { setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) }) }
+      }
+
+      const openOrganizer = async () => {
+        setDrawer('organizer')
+        setOrgBusy(true)
+        try { setOrgReport(await call('/api/memory-metabolism/consolidate', {})) }
+        catch (error) { setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) }) }
+        finally { setOrgBusy(false) }
+      }
+      const scanOrganizer = async () => {
+        setOrgBusy(true)
+        try { setOrgReport(await call('/api/memory-metabolism/consolidate', {})) }
+        catch (error) { setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) }) }
+        finally { setOrgBusy(false) }
+      }
+      const askOrganizer = async () => {
+        const created = await createThread(t('wbOrganizer'))
+        setDrawer('')
+        setInput('扫描当前项目的候选、近似重复和淡忘条目，先给整理方案；确认后按 memory_apply 执行。')
+        setThread(created)
+      }
+
+      const saveSettings = async () => {
+        try {
+          await call('/api/memory-metabolism/config', {
+            assistantModel: settings.assistantModel || '',
+            chatHistoryChars: Number(settings.chatHistoryChars) || 24000,
+            chatMaxRounds: Number(settings.chatMaxRounds) || 6,
+            assistantMaxInputChars: Number(settings.assistantMaxInputChars) || 120000,
+          })
+          const state = await call('/api/memory-metabolism/status')
+          setStatus(state)
+          setSettings({ ...(state.config || {}) })
+          setNotice({ kind: 'ok', text: t('wbSettingsSaved') })
+        } catch (error) { setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) }) }
+      }
+
+      const pickDoc = async (event) => {
+        const file = event.target.files?.[0]
+        if (!file) return
+        const text = await file.text()
+        if (text.length > (Number(settings.assistantMaxInputChars) || 120000)) {
+          setNotice({ kind: 'err', text: tx('wbError', { error: 'document is too large' }) })
+          return
+        }
+        setDoc({ name: file.name, text })
+        event.target.value = ''
+      }
+
+      const counts = status?.counts || {}
+      const total = counts.total || 0
+      const active = counts.active || 0
+      const candidate = counts.candidate || 0
+      const fading = counts.fading || 0
+      const archived = counts.archived || 0
+      const disputed = counts.disputed || 0
+      const chars = status?.chars || 0
+      const totalChars = status?.totalChars || 0
+      const budget = status?.budget || 1
+      const ratio = Math.min(1, chars / Math.max(1, budget))
+      const pctValue = Math.round(ratio * 100)
+      const stages = [
+        { key: 'wbWrite', value: total, color: 'mmx-c-purple' },
+        { key: 'wbCandidate', value: candidate, color: 'mmx-c-yellow' },
+        { key: 'wbActive', value: active, color: 'mmx-c-green' },
+        { key: 'wbFading', value: fading, color: 'mmx-c-cyan' },
+        { key: 'wbArchive', value: archived, color: 'mmx-c-red' },
+        { key: 'wbDisputed', value: disputed, color: 'mmx-c-purple' },
+      ]
+      const modelOptions = []
+      for (const provider of models) {
+        for (const model of provider.models || []) modelOptions.push({ value: provider.id + '/' + model.id, label: provider.name + ' / ' + model.name })
+      }
+
+      const threadRow = (item) => h('div', { key: item.id, className: 'mmx-thread' + (item.id === activeId ? ' on' : ''), onClick: () => void selectThread(item.id) },
+        h('span', { className: 'mmx-thread-dot' }),
+        h('div', { className: 'mmx-thread-main' },
+          h('div', { className: 'mmx-thread-title' }, item.title || t('wbNewChat')),
+          h('div', { className: 'mmx-thread-meta' }, (item.project || '—') + ' · ' + (item.count || 0))),
+        h('button', { className: 'mmx-rail-new', style: { height: '22px', padding: '0 6px' }, onClick: (event) => { event.stopPropagation(); openThreadMenu(item) } }, '⋯'),
+      )
+
+      const overviewCards = h('div', { className: 'mmx-overview' },
+        h('div', { className: 'mmx-card' },
+          h('div', { className: 'mmx-card-label' }, t('wbTotal')),
+          h('div', { className: 'mmx-card-value' }, total, h('small', null, t('wbActive') + ' ' + active)),
+          h('div', { className: 'mmx-meter' },
+            h('i', { className: 'mmx-c-green', style: { width: (total ? active / total * 100 : 0) + '%' } }),
+            h('i', { className: 'mmx-c-yellow', style: { width: (total ? candidate / total * 100 : 0) + '%' } }),
+            h('i', { className: 'mmx-c-cyan', style: { width: (total ? fading / total * 100 : 0) + '%' } }))),
+        h('div', { className: 'mmx-card' },
+          h('div', { className: 'mmx-card-label' }, t('wbInjected')),
+          h('div', { className: 'mmx-ring-wrap' },
+            h('div', { className: 'mmx-ring', style: { '--mmx-pct': pctValue + '%' } }, h('span', null, pctValue + '%')),
+            h('div', null,
+              h('div', { className: 'mmx-card-value', style: { fontSize: '18px' } }, chars, h('small', null, '/ ' + budget)),
+              h('div', { className: 'mmx-card-note' }, t('wbTotalChars') + ' ' + totalChars)))),
+        h('div', { className: 'mmx-card' },
+          h('div', { className: 'mmx-card-label' }, t('wbProject')),
+          h('div', { className: 'mmx-card-value', style: { fontSize: '18px' } }, status?.lastProject || '—'),
+          h('div', { className: 'mmx-card-note' }, (status?.projects?.length || 0) + ' ' + t('wbProjects') + ' · ' + threads.length + ' ' + t('wbThreads'))),
+        h('div', { className: 'mmx-card' },
+          h('div', { className: 'mmx-card-label' }, t('wbPending')),
+          h('div', { className: 'mmx-card-value' }, candidate + (orgReport?.duplicateGroups?.length || 0), h('small', null, t('wbCandidate') + ' + ' + t('wbDuplicates'))),
+          h('div', { className: 'mmx-card-note' }, t('wbOrganizerHint')),
+          h('div', { style: { marginTop: '8px' } }, h('button', { className: 'mmx-btn mmx-btn-org', onClick: () => void openOrganizer() }, t('wbOrganize')))))
+
+      const flow = h('div', { className: 'mmx-flow' },
+        h('div', { className: 'mmx-flow-head' },
+          h('div', { className: 'mmx-flow-title' }, t('wbFlow')),
+          h('div', { className: 'mmx-flow-note' }, t('wbLocalOnly'))),
+        h('div', { className: 'mmx-stages' }, stages.map((stage) => h('div', { key: stage.key, className: 'mmx-stage' },
+          h('div', { className: 'mmx-stage-label' }, h('span', null, t(stage.key)), h('b', null, stage.value)),
+          h('div', { className: 'mmx-stage-track' }, h('i', { className: stage.color, style: { width: (total ? Math.max(3, stage.value / total * 100) : 0) + '%' } }))))))
+
+      const header = h('div', { className: 'mmx-header' },
+        h('div', { className: 'mmx-brand' },
+          h('div', { className: 'mmx-logo' }, h(MemorySidebarIcon, { size: 22 })),
+          h('div', null, h('h1', null, t('wbTitle')), h('p', null, t('wbSubtitle'))),
+          h('div', { className: 'mmx-badges' },
+            h('span', { className: 'mmx-badge mmx-badge-accent' }, t('wbPlugin')),
+            h('span', { className: 'mmx-badge' }, t('wbLocal')),
+            h('span', { className: 'mmx-badge' }, t('wbMarkdown')),
+            h('span', { className: 'mmx-badge' }, total + ' ' + t('wbTotal')),
+            status?.lastProject ? h('span', { className: 'mmx-badge' }, status.lastProject) : null)),
+        h('div', { className: 'mmx-actions' },
+          h('button', { className: 'mmx-btn', onClick: () => void loadAll() }, t('wbRefresh')),
+          h('button', { className: 'mmx-btn mmx-btn-org', onClick: () => void openOrganizer() }, t('wbOrganize')),
+          h('button', { className: 'mmx-btn mmx-btn-primary', onClick: () => void createThread() }, '+ ' + t('wbNewChat')),
+          h('button', { className: 'mmx-btn', onClick: () => { setDrawer('settings'); setSettings({ ...(status?.config || {}) }) } }, t('wbSettings'))))
+
+      const chatHead = h('div', { className: 'mmx-chat-head' },
+        h('div', { className: 'mmx-chat-title' }, thread?.title || t('wbNewChat')),
+        h('div', { className: 'mmx-chat-tools' },
+          h('span', { className: 'mmx-badge' }, thread?.project || status?.lastProject || '—'),
+          h('span', { className: 'mmx-badge mmx-badge-accent' }, settings.assistantModel || t('wbAuto')),
+          h('button', { className: 'mmx-btn', onClick: () => { setDrawer('settings'); setSettings({ ...(status?.config || {}) }) } }, t('wbSettings'))))
+
+      const chatBody = h('div', { className: 'mmx-chat-body', ref: bodyRef },
+        loading ? h('div', { className: 'mmx-empty' }, t('wbThinking'))
+          : messages.length === 0 ? h('div', { className: 'mmx-empty' },
+            h('div', null, t('wbNoMessages')),
+            h('div', { className: 'mmx-badge' }, t('wbLocalOnly')))
+            : messages.map((message, index) => h(MemoryChatMessage, { key: message.id || index, message, t })),
+        streaming ? h('div', { className: 'mmx-typing' }, h('i'), h('i'), h('i'), h('span', null, t('wbThinking'))) : null)
+
+      const composer = h('div', { className: 'mmx-composer' },
+        doc ? h('div', { className: 'mmx-file' }, tx('wbAttached', { name: doc.name }),
+          h('button', { className: 'mmx-rail-new', style: { height: '18px', padding: '0 5px' }, onClick: () => setDoc(null) }, '×')) : null,
+        h('textarea', {
+          value: input,
+          placeholder: t('wbInput'),
+          onChange: (event) => setInput(event.target.value),
+          onKeyDown: (event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send() } },
+        }),
+        h('div', { className: 'mmx-composer-row' },
+          h('label', { className: 'mmx-btn', style: { cursor: 'pointer' } }, t('wbAttach'),
+            h('input', { type: 'file', accept: '.md,.txt,.json,.csv,text/plain,text/markdown,application/json', style: { display: 'none' }, onChange: (event) => void pickDoc(event) })),
+          streaming
+            ? h('button', { className: 'mmx-btn mmx-btn-org', onClick: () => void stop() }, t('wbStop'))
+            : h('button', { className: 'mmx-btn mmx-btn-primary', disabled: !input.trim() && !doc, onClick: () => void send() }, t('wbSend')),
+          h('span', { className: 'mmx-right mmx-badge' }, t('wbModelHint'))),
+        h('div', { className: 'mmx-composer-foot' },
+          h('span', null, t('wbLocalOnly')),
+          h('span', null, (status?.lastProject || '') + ' · ' + total + ' ' + t('wbTotal'))))
+
+      const workbench = h('div', { className: 'mmx-workbench' },
+        h('aside', { className: 'mmx-rail' },
+          h('div', { className: 'mmx-rail-head' }, h('span', null, t('wbChats')), h('button', { className: 'mmx-rail-new', onClick: () => void createThread() }, '+ ' + t('wbNew'))),
+          h('div', { className: 'mmx-thread-list' }, threads.length ? threads.map(threadRow) : h('div', { className: 'mmx-empty' }, t('wbEmptyThreads'))),
+          h('div', { className: 'mmx-rail-foot' }, h('span', null, '●'), h('span', null, t('wbLocalOnly')))),
+        h('section', { className: 'mmx-chat' }, chatHead, chatBody, composer))
+
+      const organizerDrawer = drawer === 'organizer' ? h('div', { className: 'mmx-drawer' },
+        h('div', { className: 'mmx-drawer-head' },
+          h('div', { className: 'mmx-drawer-title' }, t('wbOrganizer')),
+          h('button', { className: 'mmx-drawer-close', onClick: () => setDrawer('') }, '×')),
+        h('div', { className: 'mmx-drawer-body' },
+          h('div', { className: 'mmx-section' },
+            h('div', { className: 'mmx-section-title' }, t('wbOrganizerHint')),
+            h('div', { className: 'mmx-kv' }, h('span', null, t('wbCandidates')), h('b', { className: 'mmx-c-yellow-text' }, candidate)),
+            h('div', { className: 'mmx-kv' }, h('span', null, t('wbDuplicates')), h('b', { className: 'mmx-c-purple-text' }, orgReport?.duplicateGroups?.length || 0)),
+            h('div', { className: 'mmx-kv' }, h('span', null, t('wbDuplicateEntries')), h('b', null, orgReport?.duplicateEntries || 0))),
+          h('div', { className: 'mmx-row' },
+            h('button', { className: 'mmx-btn', disabled: orgBusy, onClick: () => void scanOrganizer() }, orgBusy ? t('wbThinking') : t('wbScan')),
+            h('button', { className: 'mmx-btn mmx-btn-primary', onClick: () => void askOrganizer() }, t('wbAskOrganizer'))),
+          h('div', { className: 'mmx-section' },
+            h('div', { className: 'mmx-section-title' }, t('wbDuplicates')),
+            h('div', { className: 'mmx-list' }, orgReport?.duplicateGroups?.length
+              ? orgReport.duplicateGroups.slice(0, 8).map((group, index) => h('div', { key: index, className: 'mmx-list-item' }, (group.entries || []).map((entry) => entry.text).join(' / ')))
+              : h('div', { className: 'mmx-list-item' }, t('wbNoDup')))))) : null
+
+      const settingsDrawer = drawer === 'settings' ? h('div', { className: 'mmx-drawer' },
+        h('div', { className: 'mmx-drawer-head' },
+          h('div', { className: 'mmx-drawer-title' }, t('wbSettings')),
+          h('button', { className: 'mmx-drawer-close', onClick: () => setDrawer('') }, '×')),
+        h('div', { className: 'mmx-drawer-body' },
+          h('div', { className: 'mmx-field' },
+            h('label', null, t('wbModel')),
+            h('select', { value: settings.assistantModel || '', onChange: (event) => setSettings({ ...settings, assistantModel: event.target.value }) },
+              h('option', { value: '' }, t('wbAuto')),
+              modelOptions.map((option) => h('option', { key: option.value, value: option.value }, option.label)))),
+          h('div', { className: 'mmx-field' }, h('label', null, t('wbHistory')), h('input', { type: 'number', min: '4000', step: '1000', value: settings.chatHistoryChars || 24000, onChange: (event) => setSettings({ ...settings, chatHistoryChars: Number(event.target.value) }) })),
+          h('div', { className: 'mmx-field' }, h('label', null, t('wbRounds')), h('input', { type: 'number', min: '1', max: '12', value: settings.chatMaxRounds || 6, onChange: (event) => setSettings({ ...settings, chatMaxRounds: Number(event.target.value) }) })),
+          h('div', { className: 'mmx-field' }, h('label', null, t('wbDocLimit')), h('input', { type: 'number', min: '1000', step: '1000', value: settings.assistantMaxInputChars || 120000, onChange: (event) => setSettings({ ...settings, assistantMaxInputChars: Number(event.target.value) }) })),
+          h('div', { className: 'mmx-row' },
+            h('button', { className: 'mmx-btn mmx-btn-primary', onClick: () => void saveSettings() }, t('wbSaveSettings')),
+            h('button', { className: 'mmx-btn', onClick: () => setDrawer('') }, t('wbClose'))),
+          h('div', { className: 'mmx-notice' }, t('wbModelHint')))) : null
+
+      const modalEl = modal ? h('div', { className: 'mmx-modal-mask', onClick: () => setModal(null) },
+        h('div', { className: 'mmx-modal', onClick: (event) => event.stopPropagation() },
+          modal.kind === 'actions' ? h('div', null,
+            h('h3', null, modal.title || t('wbChats')),
+            h('div', { className: 'mmx-row', style: { flexDirection: 'column', alignItems: 'stretch' } },
+              h('button', { className: 'mmx-btn', onClick: () => setModal({ kind: 'rename', id: modal.id, value: modal.title }) }, t('wbRename')),
+              h('button', { className: 'mmx-btn', onClick: () => void forkThread(modal) }, t('wbFork')),
+              h('button', { className: 'mmx-btn mmx-btn-org', onClick: () => setModal({ kind: 'delete', id: modal.id }) }, t('wbDelete')),
+              h('button', { className: 'mmx-btn', onClick: () => setModal(null) }, t('wbCancel'))))
+            : modal.kind === 'rename' ? h('div', null,
+              h('h3', null, t('wbRename')),
+              h('input', { value: modal.value || '', onChange: (event) => setModal({ ...modal, value: event.target.value }), onKeyDown: (event) => { if (event.key === 'Enter') void renameThread() } }),
+              h('div', { className: 'mmx-row' },
+                h('button', { className: 'mmx-btn mmx-btn-primary', onClick: () => void renameThread() }, t('wbSave')),
+                h('button', { className: 'mmx-btn', onClick: () => setModal(null) }, t('wbCancel'))))
+            : h('div', null,
+              h('h3', null, t('wbDelete')),
+              h('p', null, t('wbConfirmDelete') + ' ' + t('wbDeleteHint')),
+              h('div', { className: 'mmx-row' },
+                h('button', { className: 'mmx-btn mmx-btn-org', onClick: () => void deleteThread() }, t('wbDelete')),
+                h('button', { className: 'mmx-btn', onClick: () => setModal(null) }, t('wbCancel')))))) : null
+
+      return h('div', { className: 'mmx-root' },
+        h('style', null, WORKBENCH_CSS),
+        header,
+        notice ? h('div', { className: 'mmx-notice ' + (notice.kind === 'err' ? 'err' : '') }, notice.text) : null,
+        overviewCards,
+        flow,
+        workbench,
+        organizerDrawer,
+        settingsDrawer,
+        modalEl)
+    }
+
     return {
       inject: ['slots'],
       apply(ctx) {
@@ -585,7 +1037,12 @@ window.__ModuleLoader__.load({
         if (localized) { options.label = () => t('nav'); options.locale = NS; options.inject = () => ({ t }) }
         else { options.label = DICT.zh.nav; options.inject = () => ({ t }) }
         ctx.slots.inject('settings.section', () => ctx.slots.register(options, MemoryConsole))
+        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: 'memory-metabolism', order: 32, label: () => t('wbTitle') }, MemorySidebarIcon))
+        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'memory-metabolism', inject: () => ({ t }) }, MemoryWorkbench))
       },
     }
   },
 })
+
+
+

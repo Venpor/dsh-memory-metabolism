@@ -1,7 +1,7 @@
 {
   "name": "dsh-memory-metabolism",
-  "version": "0.1.0",
-  "description": "Local-first Markdown memory for DeepSeek Harness with scoped projects, write/forget/retrieve controls, a dashboard and a document organizer.",
+  "version": "0.2.0",
+  "description": "Local-first Markdown memory for DeepSeek Harness with a full-page memory workbench, independent chat threads, project scoping and a restricted memory assistant.",
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -46,7 +46,7 @@
   },
   "scripts": {
     "check": "node --check index.js && node --check client.js",
-    "test": "node tests/core.mjs && node tests/api.mjs && node tests/assistant.mjs",
+    "test": "node tests/core.mjs && node tests/api.mjs && node tests/chat-store.mjs && node tests/chat-tools.mjs && node tests/chat-agent.mjs",
     "pack:check": "npm pack --dry-run"
   },
   "dsh": {

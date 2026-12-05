@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Memory metabolism",
-    "description": "Local Markdown memory with project scoping, write/forget/retrieve controls, a dashboard, and a document organizer that only applies changes you confirm.",
+    "description": "Local Markdown memory with a full-page workbench, independent chat threads, a restricted memory assistant, project scoping and an organizer.",
     "detail": "docs/DETAIL.md"
   }
 }

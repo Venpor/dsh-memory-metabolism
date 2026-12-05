@@ -5,6 +5,7 @@ import { loadConfig, normalizeConfig } from './lib/config.js'
 import { registerTools } from './lib/tools.js'
 import { registerContext } from './lib/context.js'
 import { registerRoutes } from './lib/api.js'
+import { createChatStore } from './lib/chat/store.js'
 
 export const name = 'memory-metabolism'
 
@@ -25,8 +26,10 @@ export const Config = Schema.object({
   staleDays: Schema.number().default(30).description('Soft stale window used by the console and diagnostics.'),
   archiveRetrievability: Schema.number().default(0.2).description('Archive low-importance entries below this retrievability.'),
   autoProject: Schema.boolean().default(true).description('Resolve the project key from the session cwd.'),
-  assistantModel: Schema.string().default('').description('Optional provider/model for the in-plugin organizer. Empty = use the last session model, then the first available model.'),
-  assistantMaxInputChars: Schema.number().default(120000).description('Maximum document size accepted by the organizer.'),
+  assistantModel: Schema.string().default('').description('Provider/model for the in-plugin memory chat. Empty = use the last session model, then the first available model.'),
+  assistantMaxInputChars: Schema.number().default(120000).description('Maximum document size accepted by the memory chat.'),
+  chatHistoryChars: Schema.number().default(24000).description('How much prior chat text to send back to the model.'),
+  chatMaxRounds: Schema.number().default(6).description('Maximum tool-call rounds per chat turn.'),
 })
 
 function mergeConfig(config, dataDir) {
@@ -46,6 +49,8 @@ export function apply(ctx, config = {}) {
   const store = createStore(resolved.dataDir)
   store.ensure()
   const service = createService({ store, config: resolved })
+  const chatStore = createChatStore(resolved.dataDir)
+  chatStore.ensure()
 
   ctx.on('session/event', (session, event) => {
     if (event?.type === 'plan/mode' && session?.id) service.setPlanMode(session.id, event?.data?.active === true)
@@ -55,6 +60,6 @@ export function apply(ctx, config = {}) {
   registerContext({ ctx, service, store, config: resolved })
 
   ctx.inject(['webServer'], (webCtx) => {
-    registerRoutes({ ctx: webCtx, hostCtx: ctx, service, store, config: resolved })
+    registerRoutes({ ctx: webCtx, hostCtx: ctx, service, store, config: resolved, chatStore })
   })
 }

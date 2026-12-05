@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "记忆代谢",
-    "description": "本地 Markdown 记忆：项目作用域、写入/遗忘/召回控制、记忆代谢仪表盘，以及一个由你确认才落盘的文档整理助手。",
+    "description": "本地 Markdown 记忆：全页工作台、独立对话线程、受限记忆助手、项目作用域和整理抽屉。",
     "detail": "docs/DETAIL.md"
   }
 }

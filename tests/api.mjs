@@ -7,12 +7,15 @@ import { createStore } from '../lib/store.js'
 import { createService } from '../lib/service.js'
 import { normalizeConfig } from '../lib/config.js'
 import { registerRoutes } from '../lib/api.js'
+import { createChatStore } from '../lib/chat/store.js'
 
 const temp = mkdtempSync(join(tmpdir(), 'memory-api-'))
 const config = normalizeConfig({ dataDir: temp })
 const store = createStore(temp)
 store.ensure()
 const service = createService({ store, config })
+const chatStore = createChatStore(temp)
+chatStore.ensure()
 
 const routes = new Map()
 const gateCtx = { get: (name) => name === 'connection' ? { requestRejection: () => undefined } : undefined }
@@ -24,7 +27,7 @@ const ctx = {
   effect(fn) { const dispose = fn(); return dispose },
   get() { return undefined },
 }
-registerRoutes({ ctx, service, store, config })
+registerRoutes({ ctx, service, store, config, chatStore })
 
 function makeRequest({ method, url, headers = {}, body }) {
   const req = new EventEmitter()
@@ -69,6 +72,18 @@ const denied = await request('/write', {
   body: JSON.stringify({ content: 'x' }),
 })
 assert.equal(denied.status, 403)
+
+const thread = await request('/chat/threads', {
+  method: 'POST',
+  url: '/api/memory-metabolism/chat/threads',
+  headers: { 'content-type': 'application/json', 'x-memory-metabolism': '1', host: 'localhost' },
+  body: JSON.stringify({ title: 'API 线程', project: 'atlas' }),
+})
+assert.equal(thread.status, 200)
+assert.equal(thread.body.ok, true)
+const threads = await request('/chat/threads', { method: 'GET', url: '/api/memory-metabolism/chat/threads', headers: { 'x-memory-metabolism': '1' } })
+assert.equal(threads.status, 200)
+assert.equal(threads.body.threads.length, 1)
 
 const written = await request('/write', {
   method: 'POST',
