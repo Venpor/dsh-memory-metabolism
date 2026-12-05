@@ -16,7 +16,7 @@ This plugin keeps memory as plain Markdown under one data directory shared by al
 
 ## Features
 
-- Full-page workbench in the sidebar: overview cards, a metabolism flow, chat threads, organizer drawer and chat settings.
+- Full-page workbench: overview cards, a metabolism flow and a directly editable memory list in the main pane; the assistant lives in a collapsible right sidebar.
 - Independent chat threads: new, switch, rename, fork and delete. Each thread has its own history and project.
 - Restricted assistant: it can only call five memory tools (search, read, status, consolidate, apply). It cannot run commands, read files or touch the main chat.
 - Streaming replies over SSE, with visible tool chips and a stop button.

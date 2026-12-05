@@ -73,14 +73,14 @@ Limitations: the projection is a user message, not a system message. It is visib
 
 ## Workbench and memory chat
 
-The plugin registers a sidebar entry and a full `main` view, following the same slot pattern as `dsh-github-flow`. The view contains overview cards, a metabolism flow, chat threads, an organizer drawer and a chat settings drawer. The existing Settings section remains the memory administration panel.
+The plugin registers a sidebar entry and a full `main` view, following the same slot pattern as `dsh-github-flow`. The main pane contains the overview cards, the metabolism flow and a directly operable memory list. The assistant is a collapsible right sidebar with threads, chat and composer; organizer and chat settings open as drawers. The existing Settings section remains the memory administration panel.
 
 The chat is a custom restricted agent loop, not a DSH session:
 
 1. The user sends text or a text attachment in a thread.
 2. The server builds a system prompt with the current project, counts and the fixed tool rules, plus recent thread text capped by `chatHistoryChars`.
 3. It calls `ctx.llm.stream` with five tools: `memory_search`, `memory_read`, `memory_status`, `memory_consolidate`, `memory_apply`.
-4. The loop executes tool calls through the memory service only; it appends tool results and continues until `stop` or `chatMaxRounds`.
+4. The loop executes tool calls through the memory service only; it appends tool results and continues until `stop` or `chatMaxRounds`. Successful retrieval calls `recordUse`, so injection and search reinforce `lastUsed`, `useCount` and FSRS stability.
 5. Text deltas and tool events stream to the client over SSE. The assistant message and tool chips are persisted in `chats/<id>.json`.
 6. No DSH session is created, no `ctx.subagent` is used and nothing is written to the main chat.
 

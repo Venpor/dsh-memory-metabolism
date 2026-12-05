@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Main pane is now the memory workbench: a searchable memory list with direct useful/approve/archive actions.
+- The assistant is a collapsible right sidebar instead of the main chat surface.
+- Retrieval now calls recordUse, reinforcing lastUsed, useCount and FSRS stability on real searches and injections.
+
 ## 0.2.0
 
 - Full-page sidebar/main memory workbench with overview cards and a metabolism flow.

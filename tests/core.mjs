@@ -47,6 +47,9 @@ assert.equal(all.length, 2)
 const found = service.search({ query: '审批框' })
 assert.equal(found.length >= 1, true)
 assert.equal(found[0].id, globalWrite.entry.id)
+const useBefore = found[0].useCount
+const foundAgain = service.search({ query: '审批框' })
+assert.equal(foundAgain[0].useCount > useBefore, true)
 
 const feedback = service.feedback({ id: globalWrite.entry.id, signal: 'useful' })
 assert.equal(feedback.ok, true)

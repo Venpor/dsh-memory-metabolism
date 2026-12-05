@@ -68,6 +68,8 @@ window.__ModuleLoader__.load({
         wbModel: '模型', wbAuto: '自动', wbHistory: '历史预算', wbRounds: '最大工具轮数', wbDocLimit: '文档上限', wbSaveSettings: '保存设置', wbSettingsSaved: '设置已保存。', wbClose: '关闭',
         wbProjects: '项目', wbThreadProject: '项目', wbError: '出错：{error}', wbStopped: '已停止。', wbToolSearch: '搜索记忆', wbToolRead: '读取记忆', wbToolStatus: '记忆状态', wbToolConsolidate: '重复检查', wbToolApply: '应用记忆',
         wbTools: '工具', wbDeleteHint: '删除后不可恢复。', wbModelHint: '只用于本插件聊天，不影响主会话。',
+        wbMemory: '记忆条目', wbAssistantPanel: '记忆助手', wbSearchMemory: '搜索记忆…', wbAll: '全部', wbNoMemory: '没有匹配的条目。',
+        wbUseful: '有用', wbApprove: '批准', wbArchiveConfirm: '归档这条记忆？归档后不再注入，但不会物理删除。', wbMemoryHint: '主区域直接浏览和操作；助手只在需要时处理。', wbRetention: '留存', wbShowAssistant: '显示助手', wbHideAssistant: '收起助手', wbDirectAction: '直接操作',
       },
       en: {
         nav: 'Memory metabolism', title: 'Memory metabolism',
@@ -130,6 +132,8 @@ window.__ModuleLoader__.load({
         wbModel: 'Model', wbAuto: 'Auto', wbHistory: 'History budget', wbRounds: 'Max tool rounds', wbDocLimit: 'Document limit', wbSaveSettings: 'Save settings', wbSettingsSaved: 'Settings saved.', wbClose: 'Close',
         wbProjects: 'Projects', wbThreadProject: 'Project', wbError: 'Error: {error}', wbStopped: 'Stopped.', wbToolSearch: 'Search memory', wbToolRead: 'Read memory', wbToolStatus: 'Memory status', wbToolConsolidate: 'Duplicate scan', wbToolApply: 'Apply memory',
         wbTools: 'Tools', wbDeleteHint: 'This cannot be undone.', wbModelHint: 'Only for this plugin chat; does not affect the main session.',
+        wbMemory: 'Memories', wbAssistantPanel: 'Memory assistant', wbSearchMemory: 'Search memories…', wbAll: 'All', wbNoMemory: 'No matching memories.',
+        wbUseful: 'Useful', wbApprove: 'Approve', wbArchiveConfirm: 'Archive this memory? It will stop being injected, but is not deleted.', wbMemoryHint: 'Browse and act directly in the main area; use the assistant only when needed.', wbRetention: 'Retention', wbShowAssistant: 'Show assistant', wbHideAssistant: 'Hide assistant', wbDirectAction: 'Direct actions',
       },
     }
 
@@ -353,6 +357,37 @@ window.__ModuleLoader__.load({
       '.mmx-notice.err{color:var(--mmx-c-red);border-color:color-mix(in srgb,var(--mmx-c-red) 30%,var(--mmx-border))}',
       '@media (max-width:1000px){.mmx-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.mmx-workbench{grid-template-columns:220px minmax(0,1fr)}}',
       '@media (max-width:760px){.mmx-root{padding:16px}.mmx-workbench{grid-template-columns:1fr;height:auto;min-height:560px}.mmx-rail{max-height:180px;border-right:0;border-bottom:1px solid var(--mmx-border)}.mmx-thread-list{flex-direction:column}.mmx-overview{grid-template-columns:1fr}.mmx-stages{grid-template-columns:repeat(3,minmax(0,1fr))}.mmx-actions{justify-content:flex-start}.mmx-chat-body{padding:12px}.mmx-msg{max-width:94%}}',
+      '.mmx-layout{display:flex;align-items:flex-start;gap:16px;width:100%}',
+      '.mmx-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:0}',
+      '.mmx-assistant{width:380px;flex:0 0 380px;display:flex;flex-direction:column;min-height:560px;height:min(720px,calc(100vh - 280px));position:sticky;top:0;border:1px solid var(--mmx-border);border-radius:11px;background:var(--mmx-surface);overflow:hidden}',
+      '.mmx-side-title-wrap{min-width:0;display:flex;flex-direction:column;gap:2px}',
+      '.mmx-side-sub{font-size:10px;line-height:14px;color:var(--mmx-caption);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}',
+      '.mmx-thread-picker{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--mmx-border);background:var(--mmx-surface-2)}',
+      '.mmx-thread-picker select{flex:1;min-width:0;height:28px;border:1px solid var(--mmx-border);border-radius:6px;background:var(--mmx-surface);color:var(--mmx-text);padding:0 6px;font:inherit;font-size:11px}',
+      '.mmx-thread-picker .mmx-btn{height:28px;padding:0 8px}',
+      '.mmx-assistant .mmx-chat-body{padding:12px}',
+      '.mmx-assistant .mmx-msg{max-width:96%}',
+      '.mmx-assistant .mmx-composer{padding:9px 10px 7px}',
+      '.mmx-memory-panel{border:1px solid var(--mmx-border);border-radius:11px;background:var(--mmx-surface);overflow:hidden;margin-top:12px;display:flex;flex-direction:column}',
+      '.mmx-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 14px;border-bottom:1px solid var(--mmx-border)}',
+      '.mmx-panel-title{font-size:13px;font-weight:650}.mmx-panel-sub{font-size:11px;line-height:16px;color:var(--mmx-muted);margin-top:2px}',
+      '.mmx-panel-count{font-size:12px;color:var(--mmx-c-cyan);font-variant-numeric:tabular-nums}',
+      '.mmx-memory-toolbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--mmx-border);flex-wrap:wrap}',
+      '.mmx-memory-search{flex:1 1 220px;height:30px;border:1px solid var(--mmx-border);border-radius:7px;background:var(--mmx-bg);color:var(--mmx-text);padding:0 9px;font:inherit;font-size:12px;outline:none}',
+      '.mmx-memory-search:focus{border-color:color-mix(in srgb,var(--mmx-c-cyan) 45%,var(--mmx-border))}',
+      '.mmx-filter-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap}',
+      '.mmx-filter{height:26px;padding:0 8px;border:1px solid var(--mmx-border);border-radius:999px;background:transparent;color:var(--mmx-muted);font-size:11px;cursor:pointer}',
+      '.mmx-filter.on{color:var(--mmx-c-cyan);border-color:color-mix(in srgb,var(--mmx-c-cyan) 38%,var(--mmx-border));background:color-mix(in srgb,var(--mmx-c-cyan) 8%,transparent)}',
+      '.mmx-memory-list{display:flex;flex-direction:column;max-height:min(430px,calc(100vh - 500px));overflow:auto}',
+      '.mmx-memory-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 14px;border-bottom:1px solid var(--mmx-border)}',
+      '.mmx-memory-row:last-child{border-bottom:0}.mmx-memory-row:hover{background:var(--mmx-hover)}',
+      '.mmx-memory-main{min-width:0;flex:1}.mmx-memory-text{font-size:12px;line-height:18px;color:var(--mmx-text);white-space:pre-wrap;overflow-wrap:anywhere}',
+      '.mmx-memory-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}',
+      '.mmx-memory-actions{display:flex;align-items:center;gap:5px;flex:none;flex-wrap:wrap;justify-content:flex-end}',
+      '.mmx-memory-actions .mmx-btn{height:26px;padding:0 8px;font-size:11px}',
+      '.mmx-panel-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--mmx-border);color:var(--mmx-caption);font-size:10px}',
+      '@media (max-width:1100px){.mmx-layout{flex-direction:column}.mmx-assistant{width:100%;flex-basis:auto;height:560px;position:static}}',
+      '@media (max-width:760px){.mmx-memory-toolbar{align-items:stretch}.mmx-memory-search{flex-basis:100%}.mmx-memory-row{flex-direction:column}.mmx-memory-actions{justify-content:flex-start}}',
     ].join('\n')
 
     function MemoryConsole(props) {
@@ -568,6 +603,11 @@ window.__ModuleLoader__.load({
       const [modal, setModal] = useState(null)
       const [orgReport, setOrgReport] = useState(null)
       const [orgBusy, setOrgBusy] = useState(false)
+      const [memEntries, setMemEntries] = useState([])
+      const [memQuery, setMemQuery] = useState('')
+      const [memFilter, setMemFilter] = useState('all')
+      const [memBusy, setMemBusy] = useState(false)
+      const [sideOpen, setSideOpen] = useState(true)
       const abortRef = useRef(null)
       const bodyRef = useRef(null)
       const activeRef = useRef('')
@@ -581,9 +621,11 @@ window.__ModuleLoader__.load({
           const state = await call('/api/memory-metabolism/status')
           const list = await call('/api/memory-metabolism/chat/threads')
           const modelDoc = await call('/api/memory-metabolism/chat/models').catch(() => ({ providers: [] }))
+          const entriesDoc = await call('/api/memory-metabolism/entries').catch(() => ({ entries: [] }))
           setStatus(state)
           setSettings({ ...(state.config || {}) })
           setModels(modelDoc.providers || [])
+          setMemEntries(entriesDoc.entries || [])
           const items = list.threads || []
           setThreads(items)
           const nextId = activeRef.current || items[0]?.id || ''
@@ -610,6 +652,43 @@ window.__ModuleLoader__.load({
       }, [])
 
       useEffect(() => { void loadAll() }, [loadAll])
+
+      const refreshMemories = async () => {
+        const state = await call('/api/memory-metabolism/status')
+        const entriesDoc = await call('/api/memory-metabolism/entries').catch(() => ({ entries: [] }))
+        setStatus(state)
+        setSettings({ ...(state.config || {}) })
+        setMemEntries(entriesDoc.entries || [])
+      }
+
+      const archiveMemory = async (id) => {
+        if (!id || !window.confirm(t('wbArchiveConfirm'))) return
+        setMemBusy(true)
+        try {
+          await call('/api/memory-metabolism/archive', { id })
+          await refreshMemories()
+          setNotice({ kind: 'ok', text: t('wbArchive') })
+        } catch (error) { setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) }) }
+        finally { setMemBusy(false) }
+      }
+
+      const feedbackMemory = async (id) => {
+        setMemBusy(true)
+        try {
+          await call('/api/memory-metabolism/feedback', { id, signal: 'useful' })
+          await refreshMemories()
+        } catch (error) { setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) }) }
+        finally { setMemBusy(false) }
+      }
+
+      const approveMemory = async (id) => {
+        setMemBusy(true)
+        try {
+          await call('/api/memory-metabolism/approve', { id })
+          await refreshMemories()
+        } catch (error) { setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) }) }
+        finally { setMemBusy(false) }
+      }
 
       useEffect(() => {
         if (!bodyRef.current) return
@@ -903,15 +982,28 @@ window.__ModuleLoader__.load({
         h('div', { className: 'mmx-actions' },
           h('button', { className: 'mmx-btn', onClick: () => void loadAll() }, t('wbRefresh')),
           h('button', { className: 'mmx-btn mmx-btn-org', onClick: () => void openOrganizer() }, t('wbOrganize')),
+          h('button', { className: 'mmx-btn', onClick: () => setSideOpen((value) => !value) }, sideOpen ? t('wbHideAssistant') : t('wbShowAssistant')),
           h('button', { className: 'mmx-btn mmx-btn-primary', onClick: () => void createThread() }, '+ ' + t('wbNewChat')),
           h('button', { className: 'mmx-btn', onClick: () => { setDrawer('settings'); setSettings({ ...(status?.config || {}) }) } }, t('wbSettings'))))
 
       const chatHead = h('div', { className: 'mmx-chat-head' },
-        h('div', { className: 'mmx-chat-title' }, thread?.title || t('wbNewChat')),
+        h('div', { className: 'mmx-side-title-wrap' },
+          h('div', { className: 'mmx-chat-title' }, thread?.title || t('wbNewChat')),
+          h('div', { className: 'mmx-side-sub' }, (thread?.project || status?.lastProject || '—') + ' · ' + (settings.assistantModel || t('wbAuto')))),
         h('div', { className: 'mmx-chat-tools' },
-          h('span', { className: 'mmx-badge' }, thread?.project || status?.lastProject || '—'),
-          h('span', { className: 'mmx-badge mmx-badge-accent' }, settings.assistantModel || t('wbAuto')),
-          h('button', { className: 'mmx-btn', onClick: () => { setDrawer('settings'); setSettings({ ...(status?.config || {}) }) } }, t('wbSettings'))))
+          h('button', { className: 'mmx-btn', onClick: () => { setDrawer('settings'); setSettings({ ...(status?.config || {}) }) } }, t('wbSettings')),
+          h('button', { className: 'mmx-btn', onClick: () => setSideOpen(false) }, t('wbHideAssistant'))))
+
+      const threadPicker = h('div', { className: 'mmx-thread-picker' },
+        h('select', {
+          value: activeId || '',
+          onChange: (event) => void selectThread(event.target.value),
+          disabled: threads.length === 0,
+        }, threads.length
+          ? threads.map((item) => h('option', { key: item.id, value: item.id }, item.title || t('wbNewChat')))
+          : h('option', { value: '' }, t('wbEmptyThreads'))),
+        h('button', { className: 'mmx-btn', title: t('wbNewChat'), onClick: () => void createThread() }, '+'),
+        h('button', { className: 'mmx-btn', title: t('wbChats'), disabled: !thread, onClick: () => thread && openThreadMenu(thread) }, '⋯'))
 
       const chatBody = h('div', { className: 'mmx-chat-body', ref: bodyRef },
         loading ? h('div', { className: 'mmx-empty' }, t('wbThinking'))
@@ -941,13 +1033,60 @@ window.__ModuleLoader__.load({
           h('span', null, t('wbLocalOnly')),
           h('span', null, (status?.lastProject || '') + ' · ' + total + ' ' + t('wbTotal'))))
 
-      const workbench = h('div', { className: 'mmx-workbench' },
-        h('aside', { className: 'mmx-rail' },
-          h('div', { className: 'mmx-rail-head' }, h('span', null, t('wbChats')), h('button', { className: 'mmx-rail-new', onClick: () => void createThread() }, '+ ' + t('wbNew'))),
-          h('div', { className: 'mmx-thread-list' }, threads.length ? threads.map(threadRow) : h('div', { className: 'mmx-empty' }, t('wbEmptyThreads'))),
-          h('div', { className: 'mmx-rail-foot' }, h('span', null, '●'), h('span', null, t('wbLocalOnly')))),
-        h('section', { className: 'mmx-chat' }, chatHead, chatBody, composer))
+      const statusKey = (value) => ({ active: 'statusActive', candidate: 'statusCandidate', fading: 'statusFading', archived: 'statusArchived', disputed: 'statusDisputed', excluded: 'statusExcluded' }[value] || 'statusActive')
+      const scopeKey = (value) => ({ global: 'scopeGlobal', project: 'scopeProject', reference: 'scopeReference' }[value] || 'wbAll')
+      const memoryFilters = [
+        { key: 'all', label: 'wbAll' },
+        { key: 'global', label: 'scopeGlobal' },
+        { key: 'project', label: 'scopeProject' },
+        { key: 'candidate', label: 'statusCandidate' },
+        { key: 'fading', label: 'statusFading' },
+      ]
+      const needle = memQuery.trim().toLowerCase()
+      const filteredMemories = memEntries.filter((entry) => {
+        if (memFilter === 'global' && entry.scope !== 'global') return false
+        if (memFilter === 'project' && entry.scope !== 'project') return false
+        if (memFilter === 'candidate' && entry.status !== 'candidate') return false
+        if (memFilter === 'fading' && entry.status !== 'fading') return false
+        if (needle && !String(entry.text || '').toLowerCase().includes(needle)) return false
+        return true
+      })
+      const memoryRow = (entry) => h('div', { key: entry.id, className: 'mmx-memory-row' },
+        h('div', { className: 'mmx-memory-main' },
+          h('div', { className: 'mmx-memory-text' }, entry.text),
+          h('div', { className: 'mmx-memory-meta' },
+            h('span', { className: 'mmx-badge' }, t(scopeKey(entry.scope))),
+            entry.section ? h('span', { className: 'mmx-badge' }, entry.section) : null,
+            h('span', { className: 'mmx-badge' }, t(statusKey(entry.status))),
+            h('span', { className: 'mmx-badge' }, Math.round((Number(entry.retention) || 0) * 100) + '% ' + t('wbRetention')))),
+        h('div', { className: 'mmx-memory-actions' },
+          entry.status === 'candidate'
+            ? h('button', { className: 'mmx-btn mmx-btn-primary', disabled: memBusy, onClick: () => void approveMemory(entry.id) }, t('wbApprove'))
+            : h('button', { className: 'mmx-btn', disabled: memBusy, onClick: () => void feedbackMemory(entry.id) }, t('wbUseful')),
+          h('button', { className: 'mmx-btn mmx-btn-org', disabled: memBusy, onClick: () => void archiveMemory(entry.id) }, t('wbArchive'))))
 
+      const memoryPanel = h('section', { className: 'mmx-memory-panel' },
+        h('div', { className: 'mmx-panel-head' },
+          h('div', null,
+            h('div', { className: 'mmx-panel-title' }, t('wbMemory')),
+            h('div', { className: 'mmx-panel-sub' }, t('wbMemoryHint'))),
+          h('div', { className: 'mmx-panel-count' }, filteredMemories.length + ' / ' + memEntries.length)),
+        h('div', { className: 'mmx-memory-toolbar' },
+          h('input', { className: 'mmx-memory-search', value: memQuery, placeholder: t('wbSearchMemory'), onChange: (event) => setMemQuery(event.target.value) }),
+          h('div', { className: 'mmx-filter-bar' }, memoryFilters.map((filter) => h('button', { key: filter.key, className: 'mmx-filter' + (memFilter === filter.key ? ' on' : ''), onClick: () => setMemFilter(filter.key) }, t(filter.label)))),
+          h('button', { className: 'mmx-btn', disabled: memBusy, onClick: () => void refreshMemories() }, t('wbRefresh'))),
+        h('div', { className: 'mmx-memory-list' }, filteredMemories.length
+          ? filteredMemories.slice(0, 80).map(memoryRow)
+          : h('div', { className: 'mmx-empty' }, t('wbNoMemory'))),
+        h('div', { className: 'mmx-panel-foot' },
+          h('span', null, t('wbDirectAction')),
+          h('span', null, t('wbRetention') + ' · ' + total + ' ' + t('wbTotal'))))
+
+      const assistantSide = h('aside', { className: 'mmx-assistant' }, chatHead, threadPicker, chatBody, composer)
+
+      const layout = h('div', { className: 'mmx-layout' },
+        h('main', { className: 'mmx-main' }, overviewCards, flow, memoryPanel),
+        sideOpen ? assistantSide : null)
       const organizerDrawer = drawer === 'organizer' ? h('div', { className: 'mmx-drawer' },
         h('div', { className: 'mmx-drawer-head' },
           h('div', { className: 'mmx-drawer-title' }, t('wbOrganizer')),
@@ -1011,9 +1150,7 @@ window.__ModuleLoader__.load({
         h('style', null, WORKBENCH_CSS),
         header,
         notice ? h('div', { className: 'mmx-notice ' + (notice.kind === 'err' ? 'err' : '') }, notice.text) : null,
-        overviewCards,
-        flow,
-        workbench,
+        layout,
         organizerDrawer,
         settingsDrawer,
         modalEl)
