@@ -676,7 +676,7 @@ window.__ModuleLoader__.load({
       const reclassifyMemory = async (entry) => {
         if (!entry || memBusy) return
         const target = entry.scope === 'global' ? 'project' : 'global'
-        const project = target === 'project' ? (entry.key || status?.lastProject) : undefined
+        const project = target === 'project' ? (entry.scope === 'project' ? entry.key : status?.lastProject) : undefined
         setMemBusy(true)
         try {
           await call('/api/memory-metabolism/reclassify', { id: entry.id, scope: target, project })

@@ -55,6 +55,11 @@ assert.equal(moved.entry.scope, 'global')
 assert.equal(moved.entry.pinned, true)
 assert.equal(service.read({ scope: 'project', project: 'move-demo' }).length, 0)
 assert.equal(service.read({ scope: 'global' }).some((entry) => entry.id === moveSource.entry.id), true)
+const movedBack = await service.reclassify({ id: moveSource.entry.id, scope: 'project', project: 'move-demo' })
+assert.equal(movedBack.ok, true)
+assert.equal(movedBack.entry.scope, 'project')
+assert.equal(service.read({ scope: 'global' }).some((entry) => entry.id === moveSource.entry.id), false)
+assert.equal(service.read({ scope: 'project', project: 'move-demo' }).some((entry) => entry.id === moveSource.entry.id), true)
 
 const all = service.read({ scope: 'all' })
 assert.equal(all.length, 3)
@@ -114,7 +119,7 @@ assert.equal(approved.entry.status, 'active')
   const before = service.read({ scope: 'global' }).length
   const result = await service.archive({ id: projectWrite.entry.id })
   assert.equal(result.ok, true)
-  const after = service.read({ scope: 'project' }).length
+  const after = service.read({ scope: 'project', project: 'demo' }).length
   assert.equal(after, 0)
   assert.equal(service.read({ scope: 'global' }).length, before)
 }
