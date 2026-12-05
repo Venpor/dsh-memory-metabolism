@@ -108,4 +108,30 @@ const feedback = await request('/feedback', {
 assert.equal(feedback.status, 200)
 assert.equal(feedback.body.ok, true)
 
+assert.equal(typeof status.body.paths.global.path, 'string')
+
+const projectWrite = await request('/write', {
+  method: 'POST',
+  url: '/api/memory-metabolism/write',
+  headers: { 'content-type': 'application/json', 'x-memory-metabolism': '1', host: 'localhost' },
+  body: JSON.stringify({ content: '接口重分类测试。', scope: 'project', project: 'atlas', section: '测试', importance: 0.6 }),
+})
+assert.equal(projectWrite.status, 200)
+const moved = await request('/reclassify', {
+  method: 'POST',
+  url: '/api/memory-metabolism/reclassify',
+  headers: { 'content-type': 'application/json', 'x-memory-metabolism': '1', host: 'localhost' },
+  body: JSON.stringify({ id: projectWrite.body.entry.id, scope: 'global' }),
+})
+assert.equal(moved.status, 200)
+assert.equal(moved.body.entry.scope, 'global')
+
+const badOpen = await request('/open', {
+  method: 'POST',
+  url: '/api/memory-metabolism/open',
+  headers: { 'content-type': 'application/json', 'x-memory-metabolism': '1', host: 'localhost' },
+  body: JSON.stringify({ kind: 'not-a-known-entry' }),
+})
+assert.equal(badOpen.status, 400)
+
 console.log('api tests passed')

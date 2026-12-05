@@ -69,6 +69,7 @@ window.__ModuleLoader__.load({
         wbProjects: '项目', wbThreadProject: '项目', wbError: '出错：{error}', wbStopped: '已停止。', wbToolSearch: '搜索记忆', wbToolRead: '读取记忆', wbToolStatus: '记忆状态', wbToolConsolidate: '重复检查', wbToolApply: '应用记忆',
         wbTools: '工具', wbDeleteHint: '删除后不可恢复。', wbModelHint: '只用于本插件聊天，不影响主会话。',
         wbMemory: '记忆条目', wbAssistantPanel: '记忆助手', wbSearchMemory: '搜索记忆…', wbAll: '全部', wbNoMemory: '没有匹配的条目。',
+        wbFileEntries: '文件入口', wbOpenData: '数据目录', wbOpenGlobal: '全局记忆', wbOpenProject: '项目记忆', wbOpenPersona: '插件人格', wbOpenConventions: '协作约定', wbOpenHostPersona: 'AGENTS.md', wbOpenReferences: '参考文档', wbOpenChats: '对话记录', wbMoved: '已重新分级。', wbMoveToGlobal: '移到用户级', wbMoveToProject: '移到项目级', wbNoForget: '免遗忘', wbOpenFailed: '打开失败：{error}', wbPathHint: '只打开已知文件/目录，不接受任意路径。',
         wbUseful: '有用', wbApprove: '批准', wbArchiveConfirm: '归档这条记忆？归档后不再注入，但不会物理删除。', wbMemoryHint: '主区域直接浏览和操作；助手只在需要时处理。', wbRetention: '留存', wbShowAssistant: '显示助手', wbHideAssistant: '收起助手', wbDirectAction: '直接操作',
       },
       en: {
@@ -133,6 +134,7 @@ window.__ModuleLoader__.load({
         wbProjects: 'Projects', wbThreadProject: 'Project', wbError: 'Error: {error}', wbStopped: 'Stopped.', wbToolSearch: 'Search memory', wbToolRead: 'Read memory', wbToolStatus: 'Memory status', wbToolConsolidate: 'Duplicate scan', wbToolApply: 'Apply memory',
         wbTools: 'Tools', wbDeleteHint: 'This cannot be undone.', wbModelHint: 'Only for this plugin chat; does not affect the main session.',
         wbMemory: 'Memories', wbAssistantPanel: 'Memory assistant', wbSearchMemory: 'Search memories…', wbAll: 'All', wbNoMemory: 'No matching memories.',
+        wbFileEntries: 'File entries', wbOpenData: 'Data folder', wbOpenGlobal: 'Global memory', wbOpenProject: 'Project memory', wbOpenPersona: 'Plugin persona', wbOpenConventions: 'Conventions', wbOpenHostPersona: 'AGENTS.md', wbOpenReferences: 'References', wbOpenChats: 'Chat logs', wbMoved: 'Reclassified.', wbMoveToGlobal: 'Move to user', wbMoveToProject: 'Move to project', wbNoForget: 'No-forget', wbOpenFailed: 'Open failed: {error}', wbPathHint: 'Only known files/folders can be opened; arbitrary paths are rejected.',
         wbUseful: 'Useful', wbApprove: 'Approve', wbArchiveConfirm: 'Archive this memory? It will stop being injected, but is not deleted.', wbMemoryHint: 'Browse and act directly in the main area; use the assistant only when needed.', wbRetention: 'Retention', wbShowAssistant: 'Show assistant', wbHideAssistant: 'Hide assistant', wbDirectAction: 'Direct actions',
       },
     }
@@ -385,6 +387,8 @@ window.__ModuleLoader__.load({
       '.mmx-memory-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}',
       '.mmx-memory-actions{display:flex;align-items:center;gap:5px;flex:none;flex-wrap:wrap;justify-content:flex-end}',
       '.mmx-memory-actions .mmx-btn{height:26px;padding:0 8px;font-size:11px}',
+      '.mmx-file-grid{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+      '.mmx-file-grid .mmx-btn{height:26px;padding:0 8px;font-size:11px}',
       '.mmx-panel-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--mmx-border);color:var(--mmx-caption);font-size:10px}',
       '@media (max-width:1100px){.mmx-layout{flex-direction:column}.mmx-assistant{width:100%;flex-basis:auto;height:560px;position:static}}',
       '@media (max-width:760px){.mmx-memory-toolbar{align-items:stretch}.mmx-memory-search{flex-basis:100%}.mmx-memory-row{flex-direction:column}.mmx-memory-actions{justify-content:flex-start}}',
@@ -659,6 +663,27 @@ window.__ModuleLoader__.load({
         setStatus(state)
         setSettings({ ...(state.config || {}) })
         setMemEntries(entriesDoc.entries || [])
+      }
+
+      const openEntry = async (kind) => {
+        try {
+          await call('/api/memory-metabolism/open', { kind, project: status?.lastProject })
+        } catch (error) {
+          setNotice({ kind: 'err', text: tx('wbOpenFailed', { error: error.message }) })
+        }
+      }
+
+      const reclassifyMemory = async (entry) => {
+        if (!entry || memBusy) return
+        const target = entry.scope === 'global' ? 'project' : 'global'
+        const project = target === 'project' ? (entry.key || status?.lastProject) : undefined
+        setMemBusy(true)
+        try {
+          await call('/api/memory-metabolism/reclassify', { id: entry.id, scope: target, project })
+          await refreshMemories()
+          setNotice({ kind: 'ok', text: t('wbMoved') })
+        } catch (error) { setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) }) }
+        finally { setMemBusy(false) }
       }
 
       const archiveMemory = async (id) => {
@@ -1058,11 +1083,13 @@ window.__ModuleLoader__.load({
             h('span', { className: 'mmx-badge' }, t(scopeKey(entry.scope))),
             entry.section ? h('span', { className: 'mmx-badge' }, entry.section) : null,
             h('span', { className: 'mmx-badge' }, t(statusKey(entry.status))),
+            entry.pinned ? h('span', { className: 'mmx-badge mmx-badge-accent' }, t('wbNoForget')) : null,
             h('span', { className: 'mmx-badge' }, Math.round((Number(entry.retention) || 0) * 100) + '% ' + t('wbRetention')))),
         h('div', { className: 'mmx-memory-actions' },
           entry.status === 'candidate'
             ? h('button', { className: 'mmx-btn mmx-btn-primary', disabled: memBusy, onClick: () => void approveMemory(entry.id) }, t('wbApprove'))
             : h('button', { className: 'mmx-btn', disabled: memBusy, onClick: () => void feedbackMemory(entry.id) }, t('wbUseful')),
+          h('button', { className: 'mmx-btn', disabled: memBusy, onClick: () => void reclassifyMemory(entry) }, entry.scope === 'global' ? t('wbMoveToProject') : t('wbMoveToGlobal')),
           h('button', { className: 'mmx-btn mmx-btn-org', disabled: memBusy, onClick: () => void archiveMemory(entry.id) }, t('wbArchive'))))
 
       const memoryPanel = h('section', { className: 'mmx-memory-panel' },
@@ -1074,6 +1101,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'mmx-memory-toolbar' },
           h('input', { className: 'mmx-memory-search', value: memQuery, placeholder: t('wbSearchMemory'), onChange: (event) => setMemQuery(event.target.value) }),
           h('div', { className: 'mmx-filter-bar' }, memoryFilters.map((filter) => h('button', { key: filter.key, className: 'mmx-filter' + (memFilter === filter.key ? ' on' : ''), onClick: () => setMemFilter(filter.key) }, t(filter.label)))),
+          h('button', { className: 'mmx-btn', onClick: () => void openEntry('data') }, t('wbOpenData')),
           h('button', { className: 'mmx-btn', disabled: memBusy, onClick: () => void refreshMemories() }, t('wbRefresh'))),
         h('div', { className: 'mmx-memory-list' }, filteredMemories.length
           ? filteredMemories.slice(0, 80).map(memoryRow)
@@ -1119,7 +1147,19 @@ window.__ModuleLoader__.load({
           h('div', { className: 'mmx-field' }, h('label', null, t('wbHistory')), h('input', { type: 'number', min: '4000', step: '1000', value: settings.chatHistoryChars || 24000, onChange: (event) => setSettings({ ...settings, chatHistoryChars: Number(event.target.value) }) })),
           h('div', { className: 'mmx-field' }, h('label', null, t('wbRounds')), h('input', { type: 'number', min: '1', max: '12', value: settings.chatMaxRounds || 6, onChange: (event) => setSettings({ ...settings, chatMaxRounds: Number(event.target.value) }) })),
           h('div', { className: 'mmx-field' }, h('label', null, t('wbDocLimit')), h('input', { type: 'number', min: '1000', step: '1000', value: settings.assistantMaxInputChars || 120000, onChange: (event) => setSettings({ ...settings, assistantMaxInputChars: Number(event.target.value) }) })),
-          h('div', { className: 'mmx-row' },
+                    h('div', { className: 'mmx-section' },
+            h('div', { className: 'mmx-section-title' }, t('wbFileEntries')),
+            h('div', { className: 'mmx-hint' }, t('wbPathHint')),
+            h('div', { className: 'mmx-file-grid' },
+              h('button', { className: 'mmx-btn', onClick: () => void openEntry('data') }, t('wbOpenData')),
+              h('button', { className: 'mmx-btn', onClick: () => void openEntry('global') }, t('wbOpenGlobal')),
+              h('button', { className: 'mmx-btn', onClick: () => void openEntry('project') }, t('wbOpenProject')),
+              h('button', { className: 'mmx-btn', onClick: () => void openEntry('hostPersona') }, t('wbOpenHostPersona')),
+              h('button', { className: 'mmx-btn', onClick: () => void openEntry('conventions') }, t('wbOpenConventions')),
+              h('button', { className: 'mmx-btn', onClick: () => void openEntry('persona') }, t('wbOpenPersona')),
+              h('button', { className: 'mmx-btn', onClick: () => void openEntry('references') }, t('wbOpenReferences')),
+              h('button', { className: 'mmx-btn', onClick: () => void openEntry('chats') }, t('wbOpenChats')))),
+h('div', { className: 'mmx-row' },
             h('button', { className: 'mmx-btn mmx-btn-primary', onClick: () => void saveSettings() }, t('wbSaveSettings')),
             h('button', { className: 'mmx-btn', onClick: () => setDrawer('') }, t('wbClose'))),
           h('div', { className: 'mmx-notice' }, t('wbModelHint')))) : null

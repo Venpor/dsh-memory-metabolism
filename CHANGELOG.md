@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- File entries in settings open known memory/persona/convention/log paths in the OS file manager; arbitrary paths are rejected.
+- Entries can be reclassified between user-level and project-level; user-level entries are no-forget by default.
+- Persona and convention projections are labeled user-maintained rather than read-only.
+
 - Main pane is now the memory workbench: a searchable memory list with direct useful/approve/archive actions.
 - The assistant is a collapsible right sidebar instead of the main chat surface.
 - Retrieval now calls recordUse, reinforcing lastUsed, useCount and FSRS stability on real searches and injections.

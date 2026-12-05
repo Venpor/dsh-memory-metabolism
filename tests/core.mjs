@@ -42,8 +42,22 @@ const blocked = await service.write({ content: '计划模式不应写入。', sc
 assert.equal(blocked.ok, false)
 service.setPlanMode('plan-session', false)
 
+assert.equal(globalWrite.entry.pinned, true)
+const paths = service.paths()
+assert.equal(typeof paths.global.path, 'string')
+assert.equal(typeof paths.data.path, 'string')
+
+const moveSource = await service.write({ content: '这条项目记忆要移动到用户级。', scope: 'project', project: 'move-demo', section: '迁移', importance: 0.7 })
+assert.equal(moveSource.ok, true)
+const moved = await service.reclassify({ id: moveSource.entry.id, scope: 'global' })
+assert.equal(moved.ok, true)
+assert.equal(moved.entry.scope, 'global')
+assert.equal(moved.entry.pinned, true)
+assert.equal(service.read({ scope: 'project', project: 'move-demo' }).length, 0)
+assert.equal(service.read({ scope: 'global' }).some((entry) => entry.id === moveSource.entry.id), true)
+
 const all = service.read({ scope: 'all' })
-assert.equal(all.length, 2)
+assert.equal(all.length, 3)
 const found = service.search({ query: '审批框' })
 assert.equal(found.length >= 1, true)
 assert.equal(found[0].id, globalWrite.entry.id)
