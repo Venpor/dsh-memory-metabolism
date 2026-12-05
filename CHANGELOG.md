@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Project memory now lives in `<project>/.deepseek-harness/MEMORY.md`; `project.json` and the root registry handle identity and collisions.
+- Legacy central project shards are merged into the local file on first registration, with backups.
+
 - File entries in settings open known memory/persona/convention/log paths in the OS file manager; arbitrary paths are rejected.
 - Entries can be reclassified between user-level and project-level; user-level entries are no-forget by default.
 - Persona and convention projections are labeled user-maintained rather than read-only.

@@ -12,7 +12,7 @@
 
 DSH 会话会换工作区。项目记忆不应该跟着当前目录消失，记忆助手也不应该必须借用主聊天窗口或另开一个 DSH 会话。
 
-插件把记忆保存为同一数据目录下的纯 Markdown，所有 profile 共用。项目记忆按稳定的 project key 分片，不跟 cwd 绑定。记忆助手在插件内部运行，只有固定的记忆工具。
+插件把记忆保存为纯 Markdown。全局记忆在共享数据目录；项目记忆在项目自己的 `.deepseek-harness/MEMORY.md`，并带 `project.json` 和中央根目录登记表。记忆助手在插件内部运行，只有固定的记忆工具。
 
 ## 功能
 
@@ -20,7 +20,7 @@ DSH 会话会换工作区。项目记忆不应该跟着当前目录消失，记�
 - 独立对话线程：新建、切换、重命名、Fork、删除；每线程独立历史与项目。
 - 受限助手：只能调用 5 个记忆工具（搜索、读取、状态、重复检查、应用）。不能跑命令、读文件或碰主聊天。
 - SSE 流式回复、工具 chip、停止生成。
-- 全局、项目、reference、工作记忆四种作用域；项目 key 跨工作区稳定。
+- 只有 global / project 两种持久化作用域。reference 是独立文档库；working 是会话临时草稿，不长期注入。
 - 写入门、FSRS 风格留存、BM25 + MMR 召回、重复报告。
 - 设置页记忆面板：条目、候选、注入 trace、导入、阈值。
 - 底层颜色跟随 DSH 皮肤；进度条/仪表使用固定的青、黄、紫、绿、红显示色板，换皮肤也可读。
@@ -64,20 +64,24 @@ npm：
 3. git 根目录名。
 4. 当前目录名。
 
-项目 key 不跟路径绑定，移动项目不会丢记忆。中文目录名会原样保留。
+项目记忆跟着项目目录走。key 只是元数据，不是中央桶；移动或复制项目时 `MEMORY.md` 一起走。两个不同根目录抢同一个 key 时，第二个会加 hash 后缀，不共享记忆。旧的中央 `projects/<key>` 会在首次登记时合并进项目，并保留备份。
 
 ## 数据目录
 
     ~/.dsh/memory-metabolism/
       global/MEMORY.md
-      projects/<key>/MEMORY.md
+      meta/projects.json          # 项目根目录登记表
       reference/<name>.md
-      working/MEMORY.md
       archive/
       backups/
       meta/index.json
       chats/index.json
       chats/<id>.json
+
+    <项目>/.deepseek-harness/
+      MEMORY.md
+      project.json                # 项目 id、key、显示名、根路径
+      memory/YYYY-MM-DD.md        # 每日证据日志
 
 记忆是可手改的 Markdown，条目 id 在隐藏 HTML 注释里。聊天日志是本地 JSON，不注入记忆。
 
@@ -85,7 +89,8 @@ npm：
 
 | 键 | 默认 | 含义 |
 | --- | --- | --- |
-| dataDir | ~/.dsh/memory-metabolism | 共享数据目录 |
+| dataDir | ~/.dsh/memory-metabolism | 全局/参考/归档共享目录 |
+| projectStorage | local | `local` 项目内存储；`central` 保留旧中央分片 |
 | maxInjectionChars | 6000 | 每个文件的注入预算 |
 | retrieveTopK | 8 | 召回条数 |
 | writeThreshold | 0.65 | 直接写入阈值 |

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createStore } from '../lib/store.js'
@@ -112,6 +112,29 @@ assert.equal(approved.entry.status, 'active')
   const key = resolveProjectKey(projectDir, config)
   assert.equal(key.key, 'stable-key')
   assert.equal(key.source, 'marker')
+}
+
+// Project storage is local, migrates legacy central entries, and refuses key collisions.
+{
+  const localData = mkdtempSync(join(tmpdir(), 'memory-local-'))
+  const localConfig = normalizeConfig({ dataDir: localData })
+  const localStore = createStore(localData)
+  localStore.ensure()
+  const localService = createService({ store: localStore, config: localConfig })
+  const rootA = mkdtempSync(join(tmpdir(), 'memory-root-a-'))
+  writeFileSync(join(rootA, '.dsh-project'), 'shared-key\n')
+  mkdirSync(join(localData, 'projects', 'shared-key'), { recursive: true })
+  writeFileSync(join(localData, 'projects', 'shared-key', 'MEMORY.md'), '## 旧项目\n\n- 中央迁移条目\n')
+  const keyA = localService.projectKey(rootA)
+  assert.equal(keyA, 'shared-key')
+  assert.equal(existsSync(join(rootA, '.deepseek-harness', 'MEMORY.md')), true)
+  assert.equal(localStore.read('project', keyA).entries.some((entry) => entry.text.includes('中央迁移条目')), true)
+  assert.equal(existsSync(join(rootA, '.deepseek-harness', 'project.json')), true)
+  const rootB = mkdtempSync(join(tmpdir(), 'memory-root-b-'))
+  writeFileSync(join(rootB, '.dsh-project'), 'shared-key\n')
+  const keyB = localService.projectKey(rootB)
+  assert.notEqual(keyB, keyA)
+  assert.equal(existsSync(join(rootB, '.deepseek-harness', 'MEMORY.md')), false)
 }
 
 // Archive moves the entry out of the active file.

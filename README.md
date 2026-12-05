@@ -12,7 +12,7 @@ Status: 0.2.0. The Markdown store, workbench, chat and organizer are usable; ret
 
 DSH sessions change workspaces. Project memory should not disappear when the working directory changes, and a memory assistant should not need the main chat window or a separate agent session to edit it.
 
-This plugin keeps memory as plain Markdown under one data directory shared by all profiles. Project memory is keyed by a stable project key, not by the current directory. The memory assistant runs inside the plugin with a fixed, restricted tool set.
+This plugin keeps memory as plain Markdown. Global memory lives in the shared data directory; project memory lives in the project's own `.deepseek-harness/MEMORY.md`, with `project.json` and a small registry for identity and migration. The memory assistant runs inside the plugin with a fixed, restricted tool set.
 
 ## Features
 
@@ -20,7 +20,7 @@ This plugin keeps memory as plain Markdown under one data directory shared by al
 - Independent chat threads: new, switch, rename, fork and delete. Each thread has its own history and project.
 - Restricted assistant: it can only call five memory tools (search, read, status, consolidate, apply). It cannot run commands, read files or touch the main chat.
 - Streaming replies over SSE, with visible tool chips and a stop button.
-- Global, project, reference and working scopes; project keys are stable across workspaces.
+- Global and project are persistence scopes. Reference documents are a separate library; working notes are session scratch, not long-term injection.
 - Write gate, FSRS-style retention, BM25 + MMR retrieval and duplicate reports.
 - Settings dashboard for memory entries, candidates, injection trace, import and thresholds.
 - Theme-aware base surfaces. Progress bars and gauges use a fixed cyan/yellow/purple/green/red display palette so they stay legible on any DSH skin.
@@ -64,20 +64,24 @@ Resolution order:
 3. The git root directory name.
 4. The current directory name.
 
-The key is not tied to the directory path, so moving a project does not lose its memory. CJK directory names are preserved as project keys.
+Project memory follows the project directory. The key is metadata, not a central bucket: `<project>/.deepseek-harness/MEMORY.md`. Moving or copying the project brings the file along; if two different roots claim the same key, the second gets a hash suffix instead of sharing memory. Legacy central `projects/<key>` files are merged into the project on first registration, with a backup.
 
 ## Data layout
 
     ~/.dsh/memory-metabolism/
       global/MEMORY.md
-      projects/<key>/MEMORY.md
+      meta/projects.json          # project root registry
       reference/<name>.md
-      working/MEMORY.md
       archive/
       backups/
       meta/index.json
       chats/index.json
       chats/<id>.json
+
+    <project>/.deepseek-harness/
+      MEMORY.md
+      project.json                # project id, key, display name, root
+      memory/YYYY-MM-DD.md        # daily evidence (import/auto organizer)
 
 Memory is human-editable Markdown. Entry ids live in hidden HTML comments. Chat logs are local JSON and are not injected into memory.
 
@@ -85,7 +89,8 @@ Memory is human-editable Markdown. Entry ids live in hidden HTML comments. Chat 
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| dataDir | ~/.dsh/memory-metabolism | Shared data directory |
+| dataDir | ~/.dsh/memory-metabolism | Shared global/reference/archive directory |
+| projectStorage | local | `local` stores project memory in the project; `central` keeps the legacy bucket |
 | maxInjectionChars | 6000 | Per-file injection budget |
 | retrieveTopK | 8 | Retrieval depth |
 | writeThreshold | 0.65 | Direct-write threshold |
@@ -97,7 +102,7 @@ Memory is human-editable Markdown. Entry ids live in hidden HTML comments. Chat 
 | chatHistoryChars | 24000 | Prior chat text sent back to the model |
 | chatMaxRounds | 6 | Tool-call rounds per chat turn |
 
-The workbench settings drawer edits the chat-specific values. The settings dashboard edits memory thresholds.
+The workbench settings drawer edits chat-specific values and provides file entries for memory, persona, conventions and logs. The settings dashboard edits memory thresholds.
 
 ## Privacy and security
 

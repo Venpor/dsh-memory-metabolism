@@ -15,7 +15,7 @@ L0 is the only layer that touches files. L2 never calls `fs.writeFile` directly;
 
 ## Storage
 
-- One Markdown file per scope: `global/MEMORY.md`, `projects/<key>/MEMORY.md`, `reference/<name>.md`.
+- Global memory is `<dataDir>/global/MEMORY.md`. Project memory is `<project>/.deepseek-harness/MEMORY.md` plus `project.json`; the data directory keeps `meta/projects.json` as a root registry and legacy `projects/<key>/MEMORY.md` for migration. Reference documents live under `<dataDir>/reference/<name>.md`.
 - Each entry has a hidden `<!-- id: ... -->` comment. The id survives text edits; deleting the comment assigns a new id.
 - `meta/index.json` stores per-entry `S`, `D`, trust, use count, last use, status, importance and timestamps. It is a cache, not the source of truth; if it is lost, entries are rebuilt with defaults.
 - `meta/trace.json` stores the last 50 injection traces.
@@ -67,7 +67,7 @@ The trace records projection snapshots (file headings + ids) and search results 
 - The system prompt section is constant. It explains the scopes, tools and write rules. Constant text keeps the prompt prefix stable.
 - Dynamic content is projected as user messages at `agent/pre-step`: persona (optional), conventions (optional), global memory, current project memory and an index of projects/references. Each projection has a heading identity; the same file is not injected twice in one surface. Compaction removes it, so the next step re-injects the current version.
 - The projection is deduplicated by heading, not by full text: editing a memory file does not cause a second copy of the same file identity.
-- The current project key is resolved from the session cwd at projection time. The system prompt never contains a project key, so two sessions with different projects do not share a cached key.
+- The current project is resolved from the session cwd at projection time; registration writes/reads the project-local `MEMORY.md` and records a collision-safe key in `meta/projects.json`. The system prompt never contains a project key, so two sessions with different projects do not share a cached key.
 
 Limitations: the projection is a user message, not a system message. It is visible in the conversation history. This is intentional; it makes the injection auditable and survives compaction.
 
