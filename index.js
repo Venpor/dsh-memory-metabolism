@@ -8,7 +8,7 @@ import { registerRoutes } from './lib/api.js'
 
 export const name = 'memory-metabolism'
 
-export const inject = ['systemPrompt', 'tools']
+export const inject = ['systemPrompt', 'tools', 'llm']
 
 export const Config = Schema.object({
   enabled: Schema.boolean().default(true).description('Enable memory injection, tools and the console API.'),
@@ -25,6 +25,8 @@ export const Config = Schema.object({
   staleDays: Schema.number().default(30).description('Soft stale window used by the console and diagnostics.'),
   archiveRetrievability: Schema.number().default(0.2).description('Archive low-importance entries below this retrievability.'),
   autoProject: Schema.boolean().default(true).description('Resolve the project key from the session cwd.'),
+  assistantModel: Schema.string().default('').description('Optional provider/model for the in-plugin organizer. Empty = use the last session model, then the first available model.'),
+  assistantMaxInputChars: Schema.number().default(120000).description('Maximum document size accepted by the organizer.'),
 })
 
 function mergeConfig(config, dataDir) {
@@ -53,6 +55,6 @@ export function apply(ctx, config = {}) {
   registerContext({ ctx, service, store, config: resolved })
 
   ctx.inject(['webServer'], (webCtx) => {
-    registerRoutes({ ctx: webCtx, service, store, config: resolved })
+    registerRoutes({ ctx: webCtx, hostCtx: ctx, service, store, config: resolved })
   })
 }

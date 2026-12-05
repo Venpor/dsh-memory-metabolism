@@ -13,7 +13,19 @@ window.__ModuleLoader__.load({
         refresh: '刷新', loading: '读取中…',
         total: '总条目', active: '活跃', candidate: '候选', fading: '淡忘', budget: '注入预算',
         project: '当前项目', lastProject: '最近项目', projectKey: '项目 key', dataDir: '数据目录',
-        tabMemory: '记忆', tabCandidates: '候选', tabSession: '本次会话', tabSettings: '设置',
+        tabMemory: '记忆', tabCandidates: '候选', tabSession: '本次会话', tabOrganizer: '整理', tabSettings: '设置',
+        organizerTitle: '让助手整理记忆',
+        organizerHint: '发一段指令或文档给助手。它只提议新增、修改、归档或合并，不会自动改；你确认后才落盘。',
+        organizerWarning: '助手会把文档和记忆索引发送给当前配置的 DSH 模型。不要把密钥或密码贴进来。',
+        organizerPlaceholder: '例如：把这份会议记录整理成项目约定；或：合并这两条重复记忆。',
+        organizerSend: '发送给助手', organizerBusy: '思考中…', organizerAttach: '附文本文件',
+        organizerDoc: '已附：{name}', organizerClearDoc: '移除', organizerApply: '应用更改',
+        organizerDiscard: '丢弃', organizerApplied: '已应用 {ok}/{total} 项。',
+        organizerNoOps: '这次没有需要修改的记忆。', organizerEmpty: '把文档或指令发给助手；它只提议，不会自动改。',
+        organizerOps: '提议的更改', organizerUser: '你', organizerAssistant: '助手',
+        organizerModel: '模型：{model}', organizerPickDoc: '选择文本文件（.md / .txt / .json / .csv）',
+        organizerClearChat: '清空对话', assistantModel: '助手模型（provider/model，留空自动）',
+        assistantMaxInputChars: '文档上限（字符）',
         all: '全部', archived: '已归档', disputed: '有争议',
         search: '搜索记忆…', add: '新增记忆', newTitle: '新增一条记忆',
         content: '内容', contentPlaceholder: '一条事实、决策或踩坑；结论先行。',
@@ -51,7 +63,19 @@ window.__ModuleLoader__.load({
         refresh: 'Refresh', loading: 'Reading…',
         total: 'Entries', active: 'Active', candidate: 'Candidates', fading: 'Fading', budget: 'Injection budget',
         project: 'Project', lastProject: 'Last project', projectKey: 'Project key', dataDir: 'Data directory',
-        tabMemory: 'Memory', tabCandidates: 'Candidates', tabSession: 'This session', tabSettings: 'Settings',
+        tabMemory: 'Memory', tabCandidates: 'Candidates', tabSession: 'This session', tabOrganizer: 'Organize', tabSettings: 'Settings',
+        organizerTitle: 'Ask the organizer',
+        organizerHint: 'Send an instruction or a document. The organizer only proposes add, update, archive or merge; nothing changes until you confirm.',
+        organizerWarning: 'The organizer sends the document and memory index to the configured DSH model. Do not paste credentials or passwords.',
+        organizerPlaceholder: 'For example: turn this meeting note into project conventions; or merge these two duplicates.',
+        organizerSend: 'Send to organizer', organizerBusy: 'Thinking…', organizerAttach: 'Attach text file',
+        organizerDoc: 'Attached: {name}', organizerClearDoc: 'Remove', organizerApply: 'Apply changes',
+        organizerDiscard: 'Discard', organizerApplied: 'Applied {ok}/{total}.',
+        organizerNoOps: 'Nothing needs to change.', organizerEmpty: 'Send a document or instruction; the organizer only proposes, never applies on its own.',
+        organizerOps: 'Proposed changes', organizerUser: 'You', organizerAssistant: 'Organizer',
+        organizerModel: 'Model: {model}', organizerPickDoc: 'Choose a text file (.md / .txt / .json / .csv)',
+        organizerClearChat: 'Clear chat', assistantModel: 'Organizer model (provider/model, empty = auto)',
+        assistantMaxInputChars: 'Document limit (chars)',
         all: 'All', archived: 'Archived', disputed: 'Disputed',
         search: 'Search memory…', add: 'New memory', newTitle: 'New memory entry',
         content: 'Content', contentPlaceholder: 'One fact, decision or pitfall; conclusion first.',
@@ -138,6 +162,13 @@ window.__ModuleLoader__.load({
       '.mm-signal-label{color:var(--dsw-alias-label-secondary);font-size:11px}.mm-signal-value{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}',
       '.mm-notice{box-sizing:border-box;padding:8px 12px;border-radius:10px;font-size:12px;line-height:18px;background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-label-secondary)}',
       '.mm-notice.ok{background:rgba(34,197,94,.12);color:#22c55e}.mm-notice.err{background:rgba(239,68,68,.12);color:#f87171}',
+      '.mm-chat{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding:4px 2px;margin-bottom:10px}',
+      '.mm-bubble{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;padding:8px 10px;max-width:92%;background:var(--dsw-alias-bg-layer-1)}',
+      '.mm-bubble.user{align-self:flex-end;background:rgba(99,102,241,.10)}',
+      '.mm-bubble.assistant{align-self:flex-start}',
+      '.mm-bubble-role{color:var(--dsw-alias-label-caption);font-size:11px;line-height:16px;margin-bottom:3px}',
+      '.mm-ops{display:flex;flex-direction:column;gap:6px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--dsw-alias-bg-layer-1)}',
+      '.mm-op{border-left:2px solid #6366f1;padding-left:8px;font-size:12px;line-height:18px}',
       '.mm-empty{color:var(--dsw-alias-label-secondary);font-size:12px;padding:18px 0;text-align:center}',
       '.mm-form{display:flex;flex-direction:column;gap:8px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;padding:12px;background:var(--dsw-alias-bg-layer-1);margin-top:10px}',
       '.mm-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
@@ -212,6 +243,13 @@ window.__ModuleLoader__.load({
       const [importReport, setImportReport] = useState(null)
       const [dupReport, setDupReport] = useState(null)
       const [importCwd, setImportCwd] = useState('')
+      const [assistantInput, setAssistantInput] = useState('')
+      const [assistantDoc, setAssistantDoc] = useState('')
+      const [assistantDocName, setAssistantDocName] = useState('')
+      const [assistantMessages, setAssistantMessages] = useState([])
+      const [assistantOps, setAssistantOps] = useState([])
+      const [assistantModel, setAssistantModel] = useState('')
+      const [assistantBusy, setAssistantBusy] = useState('')
 
       useEffect(() => {
         if (!status) return
@@ -285,6 +323,68 @@ window.__ModuleLoader__.load({
         finally { setBusy('') }
       }
 
+      const sendAssistant = async () => {
+        const message = assistantInput.trim()
+        if (message === '' && assistantDoc.trim() === '') return
+        setAssistantBusy('send')
+        setAssistantMessages((prev) => [...prev, { role: 'user', text: message || t('organizerDoc', { name: assistantDocName || 'document' }) }])
+        try {
+          const doc = await call('/api/memory-metabolism/assistant', {
+            message,
+            document: assistantDoc || undefined,
+            project: status?.lastProject || undefined,
+            history: assistantMessages.slice(-8).map((item) => ({ role: item.role, text: item.text })),
+          })
+          setAssistantOps(doc.operations || [])
+          setAssistantModel(doc.model || '')
+          const suffix = Array.isArray(doc.warnings) && doc.warnings.length ? '\n\n(' + doc.warnings.join('; ') + ')' : ''
+          setAssistantMessages((prev) => [...prev, { role: 'assistant', text: (doc.reply || t('organizerNoOps')) + suffix }])
+          setAssistantInput('')
+          setAssistantDoc('')
+          setAssistantDocName('')
+        } catch (error) {
+          setAssistantMessages((prev) => [...prev, { role: 'assistant', text: tr('error', { error: error.message }) }])
+        } finally {
+          setAssistantBusy('')
+        }
+      }
+      const applyAssistant = async () => {
+        if (assistantOps.length === 0) return
+        setAssistantBusy('apply')
+        try {
+          const doc = await call('/api/memory-metabolism/assistant/apply', {
+            operations: assistantOps,
+            project: status?.lastProject || undefined,
+          })
+          const ok = (doc.results || []).filter((item) => item.ok).length
+          setNotice({ kind: 'ok', text: tr('organizerApplied', { ok, total: assistantOps.length }) })
+          setAssistantMessages((prev) => [...prev, { role: 'assistant', text: tr('organizerApplied', { ok, total: assistantOps.length }) }])
+          setAssistantOps([])
+          await load()
+        } catch (error) {
+          setNotice({ kind: 'err', text: tr('error', { error: error.message }) })
+        } finally {
+          setAssistantBusy('')
+        }
+      }
+      const discardAssistant = () => setAssistantOps([])
+      const clearAssistant = () => {
+        setAssistantMessages([])
+        setAssistantOps([])
+        setAssistantInput('')
+        setAssistantDoc('')
+        setAssistantDocName('')
+        setAssistantModel('')
+      }
+      const pickAssistantDoc = async (event) => {
+        const file = event.target.files?.[0]
+        if (!file) return
+        const text = await file.text()
+        setAssistantDoc(text)
+        setAssistantDocName(file.name)
+        event.target.value = ''
+      }
+
       const budget = status?.budget || 1
       const used = status?.chars || 0
       const usedRatio = used / Math.max(1, budget)
@@ -350,6 +450,7 @@ window.__ModuleLoader__.load({
           h('button', { className: 'mm-tab' + (tab === 'memory' ? ' on' : ''), onClick: () => setTab('memory') }, t('tabMemory')),
           h('button', { className: 'mm-tab' + (tab === 'candidates' ? ' on' : ''), onClick: () => setTab('candidates') }, t('tabCandidates') + ' (' + candidates.length + ')'),
           h('button', { className: 'mm-tab' + (tab === 'session' ? ' on' : ''), onClick: () => setTab('session') }, t('tabSession')),
+          h('button', { className: 'mm-tab' + (tab === 'organizer' ? ' on' : ''), onClick: () => setTab('organizer') }, t('tabOrganizer')),
           h('button', { className: 'mm-tab' + (tab === 'settings' ? ' on' : ''), onClick: () => setTab('settings') }, t('tabSettings')),
         ),
         tab === 'memory' ? h('div', null,
@@ -395,6 +496,44 @@ window.__ModuleLoader__.load({
             h('div', { className: 'mm-trace-row' }, h('b', null, t('traceTime')), h('b', null, t('traceProject')), h('b', null, t('traceCount')), h('b', null, t('traceIds'))),
             trace.slice().reverse().map((row, index) => h('div', { className: 'mm-trace-row', key: index }, h('span', null, shortDate(row.time)), h('span', null, row.project || '—'), h('span', null, String((row.ids || []).length)), h('span', null, (row.ids || []).slice(0, 6).join(', ') + ((row.ids || []).length > 6 ? '…' : ''))))),
         ) : null,
+        tab === 'organizer' ? h('div', null,
+          h('div', { className: 'mm-hint', style: { marginBottom: 8 } }, t('organizerHint')),
+          h('div', { className: 'mm-notice', style: { marginBottom: 10 } }, t('organizerWarning')),
+          h('div', { className: 'mm-chat' },
+            assistantMessages.length === 0
+              ? h('div', { className: 'mm-empty' }, t('organizerEmpty'))
+              : assistantMessages.map((message, index) => h('div', { key: index, className: 'mm-bubble ' + (message.role === 'user' ? 'user' : 'assistant') },
+                  h('div', { className: 'mm-bubble-role' }, message.role === 'user' ? t('organizerUser') : t('organizerAssistant')),
+                  h('div', { className: 'mm-detail-text' }, message.text),
+                )),
+          ),
+          assistantOps.length > 0 ? h('div', { className: 'mm-ops' },
+            h('div', { className: 'mm-label' }, t('organizerOps')),
+            assistantOps.map((operation, index) => h('div', { key: index, className: 'mm-op' },
+              h('b', null, operation.op),
+              h('span', null, ' ' + (operation.op === 'merge' ? (operation.ids || []).join(' + ') : (operation.id || operation.section || ''))),
+              h('div', { className: 'mm-hint' }, String(operation.content || operation.text || operation.reason || '').slice(0, 260)),
+            )),
+            h('div', { className: 'mm-row' },
+              h('button', { className: 'mm-btn mm-btn-primary', disabled: assistantBusy !== '', onClick: () => void applyAssistant() }, t('organizerApply')),
+              h('button', { className: 'mm-btn', onClick: discardAssistant }, t('organizerDiscard')),
+            ),
+          ) : null,
+          h('div', { className: 'mm-form' },
+            assistantDocName ? h('div', { className: 'mm-row' },
+              h('span', { className: 'mm-hint' }, tr('organizerDoc', { name: assistantDocName })),
+              h('button', { className: 'mm-mini', onClick: () => { setAssistantDoc(''); setAssistantDocName('') } }, t('organizerClearDoc')),
+            ) : null,
+            h('textarea', { className: 'mm-textarea', placeholder: t('organizerPlaceholder'), value: assistantInput, onChange: (event) => setAssistantInput(event.target.value) }),
+            h('div', { className: 'mm-row' },
+              h('label', { className: 'mm-btn', style: { cursor: 'pointer' } }, t('organizerAttach'),
+                h('input', { type: 'file', accept: '.md,.txt,.json,.csv,text/plain,text/markdown,application/json', style: { display: 'none' }, onChange: (event) => void pickAssistantDoc(event) })),
+              h('button', { className: 'mm-btn mm-btn-primary', disabled: assistantBusy !== '', onClick: () => void sendAssistant() }, assistantBusy === 'send' ? t('organizerBusy') : t('organizerSend')),
+              h('button', { className: 'mm-btn', onClick: clearAssistant }, t('organizerClearChat')),
+              assistantModel ? h('span', { className: 'mm-hint' }, tr('organizerModel', { model: assistantModel })) : null,
+            ),
+          ),
+        ) : null,
         tab === 'settings' ? h('div', null,
           h('div', { className: 'mm-settings' },
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('writeThreshold')), h('input', { className: 'mm-input', type: 'number', step: '0.01', min: '0', max: '1', value: settings.writeThreshold ?? '', onChange: (event) => setSettings({ ...settings, writeThreshold: Number(event.target.value) }) })),
@@ -403,6 +542,8 @@ window.__ModuleLoader__.load({
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('retrieveTopK')), h('input', { className: 'mm-input', type: 'number', min: '1', step: '1', value: settings.retrieveTopK ?? '', onChange: (event) => setSettings({ ...settings, retrieveTopK: Number(event.target.value) }) })),
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('staleDays')), h('input', { className: 'mm-input', type: 'number', min: '1', step: '1', value: settings.staleDays ?? '', onChange: (event) => setSettings({ ...settings, staleDays: Number(event.target.value) }) })),
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('archiveRetrievability')), h('input', { className: 'mm-input', type: 'number', step: '0.01', min: '0', max: '1', value: settings.archiveRetrievability ?? '', onChange: (event) => setSettings({ ...settings, archiveRetrievability: Number(event.target.value) }) })),
+            h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('assistantModel')), h('input', { className: 'mm-input', value: settings.assistantModel ?? '', placeholder: 'provider/model', onChange: (event) => setSettings({ ...settings, assistantModel: event.target.value }) })),
+            h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('assistantMaxInputChars')), h('input', { className: 'mm-input', type: 'number', min: '1000', step: '1000', value: settings.assistantMaxInputChars ?? '', onChange: (event) => setSettings({ ...settings, assistantMaxInputChars: Number(event.target.value) }) })),
           ),
           h('div', { className: 'mm-row', style: { marginTop: 10 } }, h('button', { className: 'mm-btn mm-btn-primary', disabled: busy !== '', onClick: () => void saveSettings() }, t('saveSettings')), h('span', { className: 'mm-hint' }, status?.dataDir || '')),
           h('div', { className: 'mm-danger-zone' },

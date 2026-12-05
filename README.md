@@ -28,6 +28,7 @@ It is deliberately boring on disk:
 - FSRS-style retention (strength, difficulty, retrievability) with archival instead of deletion.
 - BM25 retrieval with retention, importance, trust and MMR diversity.
 - A Settings section with a memory dashboard, entry editor, candidate queue, injection trace, import and duplicate check.
+- An in-plugin **Organize** tab: send a text document or instruction, let the configured DSH model propose add/update/archive/merge changes, then apply or discard them. The organizer never writes on its own.
 - Server half works in headless profiles; the console is desktop-only.
 - All HTTP routes pass the host request gate when the host provides one.
 
@@ -62,6 +63,7 @@ The server half does not require `webServer`. If you install it in a headless pr
 3. Let the agent use `memory_search` when a question needs an old fact.
 4. Use the feedback buttons when a retrieved memory was useful, not useful, or wrong.
 5. Once a week, run **Duplicate check** and archive what no longer applies.
+6. To import a document, open **Organize**, attach a text file or paste it, and ask the organizer to propose entries.
 
 The console is read-only until you press **Edit**. Every write keeps a backup and an id; archiving moves the entry to `archive/`, it does not delete it.
 
@@ -139,6 +141,8 @@ Set these in the plugin config or edit `config.json` in the data directory:
 | `retrieveTopK` | `8` | Results per search |
 | `staleDays` | `30` | Soft stale window for the console |
 | `archiveRetrievability` | `0.2` | Archive low-importance entries below this |
+| `assistantModel` | empty | Optional `provider/model` for the organizer; empty uses the last session model, then the first available model |
+| `assistantMaxInputChars` | `120000` | Maximum document size the organizer accepts |
 
 The console's **Settings** tab edits the numeric fields.
 
@@ -148,7 +152,8 @@ The console's **Settings** tab edits the numeric fields.
 
 ## Privacy and security
 
-- No network, no telemetry, no analytics.
+- No network, no telemetry, no analytics for storage, retrieval or the console.
+- The optional Organize tab sends the document, the instruction and a compact memory index to the DSH model you configured. Do not paste credentials or passwords there.
 - All data stays in the data directory you choose.
 - HTTP routes are loopback-only by default, require a custom header, JSON content type and same-origin check, and delegate to the host request gate when it exists.
 - The agent can write memory through tools, but cannot delete files; archiving is soft and backed up.
@@ -174,6 +179,7 @@ node --check index.js
 node --check client.js
 node tests/core.mjs
 node tests/api.mjs
+node tests/assistant.mjs
 npm pack --dry-run
 ```
 

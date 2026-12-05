@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "记忆代谢",
-    "description": "本地 Markdown 记忆：写入、遗忘、召回、巩固全程可控，带记忆代谢仪表盘；不绑工作区，不联网。",
+    "description": "本地 Markdown 记忆：项目作用域、写入/遗忘/召回控制、记忆代谢仪表盘，以及一个由你确认才落盘的文档整理助手。",
     "detail": "docs/DETAIL.md"
   }
 }

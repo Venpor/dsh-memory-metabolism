@@ -19,5 +19,7 @@ jobs:
         run: node tests/core.mjs
       - name: API tests
         run: node tests/api.mjs
+      - name: Organizer tests
+        run: node tests/assistant.mjs
       - name: Package contents
         run: npm pack --dry-run

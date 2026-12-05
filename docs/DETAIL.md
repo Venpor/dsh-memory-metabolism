@@ -71,6 +71,21 @@ The trace records projection snapshots (file headings + ids) and search results 
 
 Limitations: the projection is a user message, not a system message. It is visible in the conversation history. This is intentional; it makes the injection auditable and survives compaction.
 
+## Organizer
+
+The **Organize** tab is an optional, user-triggered LLM path. It is not an autonomous agent loop and it does not receive tools.
+
+1. The user attaches a text document (or pastes one) and writes an instruction.
+2. The server builds a compact index: project list, current project, entry ids/scopes/sections/first 180 characters.
+3. It calls `ctx.llm.stream` with the configured model (or the last session model, or the first available chat model).
+4. The model must return strict JSON: `reply` plus `operations` (`add`, `update`, `archive`, `merge`).
+5. The server validates each operation and returns them to the console. **Nothing is written yet.**
+6. The user presses **Apply changes**; the server applies the operations through the same service methods as the memory tools (backups, ids, trust/retention included).
+
+The prompt is conservative: only changes supported by the document or instruction; short atomic entries; return `operations: []` when nothing should change. A malformed response is shown as text with an error and cannot be applied.
+
+The organizer sends the document, the instruction and the memory index to the configured model provider. It is the only network path in the plugin and it is off until the user opens the tab and presses send.
+
 ## API and request gate
 
 Routes live under `/api/memory-metabolism`:
@@ -87,7 +102,9 @@ Routes live under `/api/memory-metabolism`:
 | POST | `/archive` | archive an entry |
 | POST | `/consolidate` | duplicate report |
 | POST | `/import` | legacy import, dry run by default |
-| GET/POST | `/config` | read/update numeric settings |
+| POST | `/assistant` | ask the organizer for proposed operations |
+| POST | `/assistant/apply` | apply confirmed operations |
+| GET/POST | `/config` | read/update numeric settings and `assistantModel` |
 
 Every request first asks the host's `connection.requestRejection` or `connection.admit`. If the host has no gate, the route falls back to loopback-only. All routes require `x-memory-metabolism: 1`; writes additionally require `application/json` and a same-origin or app-scheme origin.
 
