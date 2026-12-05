@@ -44,6 +44,10 @@
   "bugs": {
     "url": "https://github.com/Venpor/dsh-memory-metabolism/issues"
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "check": "node --check index.js && node --check client.js",
     "test": "node tests/core.mjs && node tests/api.mjs && node tests/chat-store.mjs && node tests/chat-tools.mjs && node tests/chat-agent.mjs",
