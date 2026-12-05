@@ -1,0 +1,58 @@
+import Schema from '@deepseek-ai/schemastery'
+import { createStore } from './lib/store.js'
+import { createService } from './lib/service.js'
+import { loadConfig, normalizeConfig } from './lib/config.js'
+import { registerTools } from './lib/tools.js'
+import { registerContext } from './lib/context.js'
+import { registerRoutes } from './lib/api.js'
+
+export const name = 'memory-metabolism'
+
+export const inject = ['systemPrompt', 'tools']
+
+export const Config = Schema.object({
+  enabled: Schema.boolean().default(true).description('Enable memory injection, tools and the console API.'),
+  dataDir: Schema.string().default('~/.dsh/memory-metabolism').description('Where Markdown memory, references, backups and metadata live. Shared by every profile.'),
+  projectMap: Schema.array(Schema.object({
+    prefix: Schema.string(),
+    pattern: Schema.string(),
+    key: Schema.string(),
+  })).default([]).description('Map workspace paths to stable project keys. The first matching prefix or regular expression wins.'),
+  writeThreshold: Schema.number().default(0.65).description('Above this score a candidate is written directly.'),
+  candidateThreshold: Schema.number().default(0.45).description('Between this and writeThreshold a candidate is stored but not injected.'),
+  maxInjectionChars: Schema.number().default(6000).description('Per-file injection budget, in characters.'),
+  retrieveTopK: Schema.number().default(8).description('How many entries to retrieve per query.'),
+  staleDays: Schema.number().default(30).description('Soft stale window used by the console and diagnostics.'),
+  archiveRetrievability: Schema.number().default(0.2).description('Archive low-importance entries below this retrievability.'),
+  autoProject: Schema.boolean().default(true).description('Resolve the project key from the session cwd.'),
+})
+
+function mergeConfig(config, dataDir) {
+  const fileConfig = loadConfig(dataDir)
+  const input = config && typeof config === 'object' ? config : {}
+  return normalizeConfig({
+    ...fileConfig,
+    ...input,
+    dataDir,
+    projectMap: Array.isArray(input.projectMap) ? input.projectMap : fileConfig.projectMap,
+  })
+}
+
+export function apply(ctx, config = {}) {
+  const base = normalizeConfig(config)
+  const resolved = mergeConfig(config, base.dataDir)
+  const store = createStore(resolved.dataDir)
+  store.ensure()
+  const service = createService({ store, config: resolved })
+
+  ctx.on('session/event', (session, event) => {
+    if (event?.type === 'plan/mode' && session?.id) service.setPlanMode(session.id, event?.data?.active === true)
+  })
+
+  registerTools({ ctx, service })
+  registerContext({ ctx, service, store, config: resolved })
+
+  ctx.inject(['webServer'], (webCtx) => {
+    registerRoutes({ ctx: webCtx, service, store, config: resolved })
+  })
+}

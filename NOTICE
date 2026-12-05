@@ -1,0 +1,8 @@
+dsh-memory-metabolism
+Copyright (c) 2026 Venpor
+
+Portions of the prompt-injection and projection architecture are derived from
+dsh-memory-palace by lovezi0, released under the MIT License:
+https://github.com/lovezi0/dsh-memory-palace
+
+The memory dynamics, project scoping, storage schema and console are new work.

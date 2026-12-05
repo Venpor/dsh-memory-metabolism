@@ -1,0 +1,4 @@
+- insert:
+    - id: memory-metabolism
+      name: dsh-memory-metabolism
+      config: {}

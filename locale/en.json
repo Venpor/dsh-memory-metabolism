@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Memory metabolism",
+    "description": "Local Markdown memory with write, forget, retrieve and consolidate controls, plus a dashboard. Not tied to a workspace, no network.",
+    "detail": "docs/DETAIL.md"
+  }
+}

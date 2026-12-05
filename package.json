@@ -1,0 +1,77 @@
+{
+  "name": "dsh-memory-metabolism",
+  "version": "0.1.0",
+  "description": "Local-first Markdown memory for DeepSeek Harness with write, forget, retrieve and consolidate controls plus a dashboard.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "templates",
+    "docs/DETAIL.md",
+    "docs/MIGRATION.md",
+    "docs/BENCHMARK.md",
+    "assets",
+    "screenshots.json",
+    "README.md",
+    "README.zh.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "memory",
+    "markdown",
+    "local-first",
+    "ai-memory"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Venpor/dsh-memory-metabolism.git"
+  },
+  "homepage": "https://github.com/Venpor/dsh-memory-metabolism",
+  "bugs": {
+    "url": "https://github.com/Venpor/dsh-memory-metabolism/issues"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js",
+    "test": "node tests/core.mjs && node tests/api.mjs",
+    "pack:check": "npm pack --dry-run"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "*",
+    "@deepseek-ai/dsh-tools": "*",
+    "@deepseek-ai/dsh-llm": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-llm": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5"
+  }
+}

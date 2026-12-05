@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createStore } from '../lib/store.js'
+import { createService } from '../lib/service.js'
+import { normalizeConfig } from '../lib/config.js'
+import { parseMemory, serializeMemory } from '../lib/shared/markdown.js'
+import { retrievability, initialMemory } from '../lib/shared/fsrs.js'
+import { search } from '../lib/engines/bm25.js'
+import { scoreCandidate } from '../lib/engines/write-gate.js'
+import { resolveProjectKey } from '../lib/project.js'
+import { migrateFromMemoryPalace } from '../lib/migrate.js'
+
+const temp = mkdtempSync(join(tmpdir(), 'memory-metabolism-'))
+const config = normalizeConfig({ dataDir: temp, writeThreshold: 0.65, candidateThreshold: 0.45 })
+const store = createStore(temp)
+store.ensure()
+const service = createService({ store, config })
+
+// Markdown round-trip keeps ids and multi-line text.
+{
+  const parsed = parseMemory('## 项目约定\n\n- 第一条\n  续行\n\n- 第二条\n', { scope: 'global' })
+  assert.equal(parsed.entries.length, 2)
+  assert.match(parsed.entries[0].text, /续行/)
+  const text = serializeMemory(parsed.sections)
+  const reparsed = parseMemory(text, { scope: 'global' })
+  assert.equal(reparsed.entries.length, 2)
+  assert.equal(reparsed.entries[0].id, parsed.entries[0].id)
+}
+
+// Write, read, search, feedback and approve.
+const globalWrite = await service.write({ content: '提权说明走内联审批框，不另起消息。', scope: 'global', section: '协作约定', importance: 0.9 })
+assert.equal(globalWrite.ok, true)
+assert.equal(globalWrite.created, true)
+const projectWrite = await service.write({ content: '部署前先跑 npm pack --dry-run。', scope: 'project', project: 'demo', section: '发布', importance: 0.8 })
+assert.equal(projectWrite.ok, true)
+
+// Plan mode blocks tool writes, not UI writes.
+service.setPlanMode('plan-session', true)
+const blocked = await service.write({ content: '计划模式不应写入。', scope: 'global', sessionId: 'plan-session' })
+assert.equal(blocked.ok, false)
+service.setPlanMode('plan-session', false)
+
+const all = service.read({ scope: 'all' })
+assert.equal(all.length, 2)
+const found = service.search({ query: '审批框' })
+assert.equal(found.length >= 1, true)
+assert.equal(found[0].id, globalWrite.entry.id)
+
+const feedback = service.feedback({ id: globalWrite.entry.id, signal: 'useful' })
+assert.equal(feedback.ok, true)
+assert.equal(feedback.entry.useCount >= 1, true)
+
+const candidate = await service.write({ content: '今天下午可能要下雨。', scope: 'global', section: '杂项', importance: 0.3, explicit: false })
+assert.equal(candidate.ok, true)
+assert.equal(candidate.entry.status, 'candidate')
+const approved = service.approve({ id: candidate.entry.id })
+assert.equal(approved.ok, true)
+assert.equal(approved.entry.status, 'active')
+
+// FSRS decays with time.
+{
+  const meta = initialMemory(new Date('2026-01-01T00:00:00Z'))
+  const later = new Date('2026-03-01T00:00:00Z')
+  assert.equal(retrievability(meta, later) < retrievability(meta, new Date('2026-01-02T00:00:00Z')), true)
+}
+
+// BM25 returns the matching entry first.
+{
+  const entries = [
+    { id: 'a', text: 'NapCat 端口 3000 和 3001' },
+    { id: 'b', text: 'WPS 文档转换' },
+  ]
+  const results = search('NapCat 端口', entries, 5)
+  assert.equal(results[0].entry.id, 'a')
+}
+
+// Write gate: explicit global beats trivial chatter.
+{
+  const strong = scoreCandidate({ content: '以后提交前必须先跑测试。', scope: 'global', source: 'user', importance: 0.9, explicit: true }, [], config)
+  const weak = scoreCandidate({ content: '今天天气不错。', scope: 'working', source: 'model', importance: 0.05, explicit: false }, [], config)
+  assert.equal(strong.probability > weak.probability, true)
+}
+
+// Project marker wins over basename.
+{
+  const projectDir = mkdtempSync(join(tmpdir(), 'memory-project-'))
+  writeFileSync(join(projectDir, '.dsh-project'), 'stable-key\n')
+  const key = resolveProjectKey(projectDir, config)
+  assert.equal(key.key, 'stable-key')
+  assert.equal(key.source, 'marker')
+}
+
+// Archive moves the entry out of the active file.
+{
+  const before = service.read({ scope: 'global' }).length
+  const result = await service.archive({ id: projectWrite.entry.id })
+  assert.equal(result.ok, true)
+  const after = service.read({ scope: 'project' }).length
+  assert.equal(after, 0)
+  assert.equal(service.read({ scope: 'global' }).length, before)
+}
+
+// Consolidation reports near-duplicates without editing.
+{
+  await service.write({ content: '提交前必须跑测试。', scope: 'global', section: '发布', importance: 0.7 })
+  await service.write({ content: '提交前必须跑测试！', scope: 'global', section: '发布', importance: 0.7 })
+  const report = service.consolidate()
+  assert.equal(Array.isArray(report.duplicateGroups), true)
+}
+
+// Migration from a legacy global + workspace MEMORY.md, with a fake home.
+{
+  const fakeHome = mkdtempSync(join(tmpdir(), 'memory-home-'))
+  const legacyWorkspace = mkdtempSync(join(tmpdir(), 'memory-workspace-'))
+  mkdirSync(join(fakeHome, '.deepseek-harness'), { recursive: true })
+  mkdirSync(join(legacyWorkspace, '.deepseek-harness'), { recursive: true })
+  writeFileSync(join(fakeHome, '.deepseek-harness', 'MEMORY.md'), '## 偏好\n\n- 用户偏好跨项目记忆。\n')
+  writeFileSync(join(legacyWorkspace, '.deepseek-harness', 'MEMORY.md'), '## 约定\n\n- 项目约定旧记忆。\n')
+  const report = await migrateFromMemoryPalace({ store, cwd: legacyWorkspace, dryRun: false, homeDir: fakeHome })
+  assert.equal(report.imported, 2)
+  assert.equal(service.read({ scope: 'global' }).some((entry) => entry.text.includes('跨项目记忆')), true)
+  assert.equal(service.read({ scope: 'project', project: resolveProjectKey(legacyWorkspace).key }).some((entry) => entry.text.includes('项目约定旧记忆')), true)
+  const second = await migrateFromMemoryPalace({ store, cwd: legacyWorkspace, dryRun: false, homeDir: fakeHome })
+  assert.equal(second.imported, 0)
+  assert.equal(second.skippedDuplicates, 2)
+}
+
+console.log('core tests passed')
+console.log('temp=' + temp)
