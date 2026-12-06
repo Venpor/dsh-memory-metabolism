@@ -52,6 +52,15 @@ assert.equal(calls, 1)
 assert.equal(service.read({ scope: 'project' }).some((entry) => entry.text.includes('项目发布前必须运行测试')), true)
 assert.equal(existsSync(join(root, '.deepseek-harness', 'memory')), true)
 
+service.setPlanMode('plan-session', true)
+const planSession = { id: 'plan-session', header: { cwd: root } }
+organizer.handle(planSession, { type: 'user/message', data: { text: '计划模式下不要写记忆。', source: { kind: 'user' } } })
+organizer.handle(planSession, { type: 'turn/end', data: { reason: { kind: 'stop' } } })
+await organizer.flush('plan-session')
+const planState = organizer.status()
+assert.equal(planState.status, 'skipped')
+assert.equal(planState.reason, 'plan mode')
+
 assert.equal(parseProposals('```json\n[{"content":"这是一条足够长的记忆内容"} ]\n```').length, 1)
 assert.equal(parseProposals('not json').length, 0)
 
