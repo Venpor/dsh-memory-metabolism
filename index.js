@@ -31,7 +31,7 @@ export const Config = Schema.object({
   autoProject: Schema.boolean().default(true).description('Resolve the project key from the session cwd.'),
   projectStorage: Schema.string().default('local').description('local: project memory inside the project; central: legacy central shards.'),
   globalNoForget: Schema.boolean().default(true).description('User-level entries do not fade by default.'),
-  autoOrganize: Schema.boolean().default(true).description('After a request settles, extract durable memory candidates in the background.'),
+  autoOrganize: Schema.boolean().default(false).description('Opt-in background organizer. Off by default: the plugin only acts when a memory tool is called.'),
   autoOrganizeModel: Schema.string().default('').description('Provider/model for the background organizer. Empty = assistantModel.'),
   autoOrganizeDelayMs: Schema.number().default(2500).description('Quiet period before an auto-organizer run.'),
   autoOrganizeMaxChars: Schema.number().default(12000).description('Transcript budget for the auto organizer.'),
@@ -62,11 +62,12 @@ export function apply(ctx, config = {}) {
   const chatStore = createChatStore(resolved.dataDir)
   chatStore.ensure()
   const organizer = createAutoOrganizer({ ctx, service, store, config: resolved })
-  organizer.register()
-
-  ctx.on('session/event', (session, event) => {
-    if (event?.type === 'plan/mode' && session?.id) service.setPlanMode(session.id, event?.data?.active === true)
-  })
+  if (resolved.autoOrganize === true) {
+    organizer.register()
+    ctx.on('session/event', (session, event) => {
+      if (event?.type === 'plan/mode' && session?.id) service.setPlanMode(session.id, event?.data?.active === true)
+    })
+  }
 
   registerTools({ ctx, service })
   registerContext({ ctx, service, store, config: resolved })

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.7
+
+- The background organizer is opt-in now (`autoOrganize` defaults to `false`). With the default config the plugin subscribes to no session events at all: it only runs when a `memory_*` tool is called.
+- Removed the current-project tag from the workbench header, the memory panel footer and the chat list. The project key still scopes memory, but no screen claims which workspace you are in.
+- Added the About block (version, GitHub, npm, Star) to the workbench settings drawer, next to the existing settings-console About tab.
+- The Star line is one short sentence now, in a 10px hint style; the internal "no popups, settings-only" note is gone.
+
 ## 0.2.6
 
 - Added a passive About tab to the settings console: version, repository, npm and license links, plus one GitHub Star entry. It renders only when the tab is opened; there are no startup popups, reminders or automatic prompts.

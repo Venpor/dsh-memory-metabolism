@@ -79,7 +79,7 @@ Limitations: the projection is a user message, not a system message. It is visib
 
 ## Auto organizer
 
-The organizer listens to `session/event` and keeps a per-session buffer of real user, assistant and tool-result text. A request may span several agent turns, so `turn/end` only resets a quiet timer; it does not settle immediately. A new user message settles the previous request first.
+The organizer is opt-in (`autoOrganize=false` by default). With the default config the plugin subscribes to no session events at all; it only acts when a `memory_*` tool is called. When enabled, it listens to `session/event` and keeps a per-session buffer of real user, assistant and tool-result text. A request may span several agent turns, so `turn/end` only resets a quiet timer; it does not settle immediately. A new user message settles the previous request first.
 
 After the quiet period it:
 
@@ -88,7 +88,7 @@ After the quiet period it:
 3. Sends each proposal through `service.write` with the same write gate, near-duplicate merge and deduplication. Non-explicit content becomes a candidate; explicit "remember" requests may become active.
 4. Persists the run summary in `meta/organizer.json` and errors in `meta/errors.jsonl`.
 
-It never edits persona, archives, merges or runs commands. Plan mode and the plugin chat do not feed it. The model call can be disabled with `autoOrganize=false`.
+It never edits persona, archives, merges or runs commands. Plan mode and the plugin chat do not feed it. Turning `autoOrganize` on requires a DSH restart, because the listener is registered at load time.
 
 ## Diagnostics
 

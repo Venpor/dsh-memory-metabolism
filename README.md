@@ -6,7 +6,7 @@ Local-first Markdown memory for DeepSeek Harness, with a full-page memory workbe
 
 *Screenshots use demo data.*
 
-Status: 0.2.6. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
+Status: 0.2.7. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
 
 ## Why
 
@@ -96,7 +96,7 @@ Long documents are one file per name under `reference/`, chunked by heading (abo
 - Global and project are persistence scopes. Reference documents are a separate library; working notes are session scratch, not long-term injection.
 - Write gate, FSRS-style retention, BM25 + MMR retrieval, near-duplicate merging and duplicate reports; candidates consolidate through cross-session rehearsal and stability S.
 - Reference panel: one file per long document, searchable by default, full text read on demand, never injected into the prompt budget.
-- Background organizer on `turn/end`: writes a daily evidence log, then sends extracted proposals through the same write gate. Non-explicit proposals become candidates; a candidate is promoted only after cross-session rehearsal pushes stability S past the consolidation threshold.
+- Optional background organizer (off by default): on `turn/end` it writes a daily evidence log, then sends extracted proposals through the same write gate. Non-explicit proposals become candidates; a candidate is promoted only after cross-session rehearsal pushes stability S past the consolidation threshold.
 - Diagnostics drawer with read-only injection preview, recent injection trace, organizer state and recent errors.
 - Settings dashboard for memory entries, candidates, injection trace, import and thresholds. Its About tab lists the version, repository, npm and license links, plus one GitHub Star entry; it appears only when opened, with no popups or automatic prompts.
 - Theme-aware base surfaces. Progress bars and gauges use a fixed cyan/yellow/purple/green/red display palette so they stay legible on any DSH skin.
@@ -179,7 +179,7 @@ Memory is human-editable Markdown. Entry ids live in hidden HTML comments. Chat 
 | assistantMaxInputChars | 120000 | Document limit for chat attachments |
 | chatHistoryChars | 24000 | Prior chat text sent back to the model |
 | chatMaxRounds | 6 | Tool-call rounds per chat turn |
-| autoOrganize | true | Run the background organizer after a request settles |
+| autoOrganize | false | Opt-in background organizer; off means the plugin only acts when a memory tool is called |
 | autoOrganizeModel | empty | Organizer model; empty falls back to `assistantModel` |
 | autoOrganizeDelayMs | 2500 | Quiet period before the organizer runs |
 
