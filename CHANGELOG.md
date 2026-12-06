@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.4
+
+- Made file-entry opening await the Explorer spawn, use the absolute Windows explorer path, and report success/failure in the UI.
+- Added a copy-data-path fallback and made the injection card distinguish injected scope from all-project character totals.
+
 ## 0.2.3
 
 - Fixed candidate and fading entries being injected/previewed as if active; only active entries enter projections and status chars.

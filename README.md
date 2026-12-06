@@ -6,7 +6,7 @@ Local-first Markdown memory for DeepSeek Harness, with a full-page memory workbe
 
 *Screenshots use demo data.*
 
-Status: 0.2.3. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
+Status: 0.2.4. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
 
 ## Why
 

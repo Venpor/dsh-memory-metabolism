@@ -71,6 +71,8 @@ window.__ModuleLoader__.load({
         wbMemory: '记忆条目', wbAssistantPanel: '记忆助手', wbSearchMemory: '搜索记忆…', wbAll: '全部', wbNoMemory: '没有匹配的条目。',
         wbAutoOrganize: '自动整理', wbAutoOrganizeHint: '每段请求安静后后台提炼日志和候选；不会自动改人格或归档。',
         wbDiagnostics: '诊断', wbInjectionPreview: '注入预览', wbLastInjections: '最近注入', wbOrganizerState: '自动整理器', wbErrors: '最近错误', wbNoDiagnostics: '暂无诊断数据。', wbPreviewTotal: '合计', wbTruncated: '已截断', wbDiagRefresh: '刷新诊断', wbNoErrors: '没有记录错误。', wbNoOrganizer: '还没有运行记录。',
+        wbAllProjectsChars: '全部项目合计',
+        wbOpened: '已打开：{path}', wbCopyPath: '复制数据路径', wbPathCopied: '路径已复制。', wbInjectedNote: '全局 + 当前项目',
         wbFileEntries: '文件入口', wbOpenData: '数据目录', wbOpenGlobal: '全局记忆', wbOpenProject: '项目记忆', wbOpenPersona: '插件人格', wbOpenConventions: '协作约定', wbOpenHostPersona: 'AGENTS.md', wbOpenReferences: '参考文档', wbOpenChats: '对话记录', wbMoved: '已重新分级。', wbMoveToGlobal: '移到用户级', wbMoveToProject: '移到项目级', wbNoForget: '免遗忘', wbOpenFailed: '打开失败：{error}', wbPathHint: '只打开已知文件/目录，不接受任意路径。',
         wbUseful: '有用', wbApprove: '批准', wbArchiveConfirm: '归档这条记忆？归档后不再注入，但不会物理删除。', wbMemoryHint: '主区域直接浏览和操作；助手只在需要时处理。', wbRetention: '留存', wbShowAssistant: '显示助手', wbHideAssistant: '收起助手', wbDirectAction: '直接操作',
       },
@@ -138,6 +140,8 @@ window.__ModuleLoader__.load({
         wbMemory: 'Memories', wbAssistantPanel: 'Memory assistant', wbSearchMemory: 'Search memories…', wbAll: 'All', wbNoMemory: 'No matching memories.',
         wbAutoOrganize: 'Auto-organize', wbAutoOrganizeHint: 'After a request settles, extract a daily log and memory candidates in the background; never edits persona or archives on its own.',
         wbDiagnostics: 'Diagnostics', wbInjectionPreview: 'Injection preview', wbLastInjections: 'Recent injections', wbOrganizerState: 'Auto organizer', wbErrors: 'Recent errors', wbNoDiagnostics: 'No diagnostics yet.', wbPreviewTotal: 'Total', wbTruncated: 'truncated', wbDiagRefresh: 'Refresh diagnostics', wbNoErrors: 'No recorded errors.', wbNoOrganizer: 'No organizer run yet.',
+        wbAllProjectsChars: 'all projects total',
+        wbOpened: 'Opened: {path}', wbCopyPath: 'Copy data path', wbPathCopied: 'Path copied.', wbInjectedNote: 'global + current project',
         wbFileEntries: 'File entries', wbOpenData: 'Data folder', wbOpenGlobal: 'Global memory', wbOpenProject: 'Project memory', wbOpenPersona: 'Plugin persona', wbOpenConventions: 'Conventions', wbOpenHostPersona: 'AGENTS.md', wbOpenReferences: 'References', wbOpenChats: 'Chat logs', wbMoved: 'Reclassified.', wbMoveToGlobal: 'Move to user', wbMoveToProject: 'Move to project', wbNoForget: 'No-forget', wbOpenFailed: 'Open failed: {error}', wbPathHint: 'Only known files/folders can be opened; arbitrary paths are rejected.',
         wbUseful: 'Useful', wbApprove: 'Approve', wbArchiveConfirm: 'Archive this memory? It will stop being injected, but is not deleted.', wbMemoryHint: 'Browse and act directly in the main area; use the assistant only when needed.', wbRetention: 'Retention', wbShowAssistant: 'Show assistant', wbHideAssistant: 'Hide assistant', wbDirectAction: 'Direct actions',
       },
@@ -673,7 +677,8 @@ window.__ModuleLoader__.load({
 
       const openEntry = async (kind) => {
         try {
-          await call('/api/memory-metabolism/open', { kind, project: status?.lastProject })
+          const result = await call('/api/memory-metabolism/open', { kind, project: status?.lastProject })
+          setNotice({ kind: 'ok', text: tx('wbOpened', { path: result.path || '' }) })
         } catch (error) {
           setNotice({ kind: 'err', text: tx('wbOpenFailed', { error: error.message }) })
         }
@@ -689,6 +694,15 @@ window.__ModuleLoader__.load({
         } catch (error) {
           setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) })
         } finally { setDiagBusy(false) }
+      }
+
+      const copyPath = async (kind) => {
+        const path = status?.paths?.[kind]?.path
+        if (!path) return
+        try {
+          await navigator.clipboard.writeText(path)
+          setNotice({ kind: 'ok', text: t('wbPathCopied') })
+        } catch (error) { setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) }) }
       }
 
       const reclassifyMemory = async (entry) => {
@@ -995,7 +1009,7 @@ window.__ModuleLoader__.load({
             h('div', { className: 'mmx-ring', style: { '--mmx-pct': pctValue + '%' } }, h('span', null, pctValue + '%')),
             h('div', null,
               h('div', { className: 'mmx-card-value', style: { fontSize: '18px' } }, chars, h('small', null, '/ ' + budget)),
-              h('div', { className: 'mmx-card-note' }, t('wbTotalChars') + ' ' + totalChars)))),
+              h('div', { className: 'mmx-card-note' }, t('wbInjectedNote') + ' · ' + t('wbAllProjectsChars') + ' ' + totalChars)))),
         h('div', { className: 'mmx-card' },
           h('div', { className: 'mmx-card-label' }, t('wbPending')),
           h('div', { className: 'mmx-card-value' }, candidate + (orgReport?.duplicateGroups?.length || 0), h('small', null, t('wbCandidate') + ' + ' + t('wbDuplicates'))),
@@ -1172,14 +1186,16 @@ window.__ModuleLoader__.load({
             h('div', { className: 'mmx-section-title' }, t('wbFileEntries')),
             h('div', { className: 'mmx-hint' }, t('wbPathHint')),
             h('div', { className: 'mmx-file-grid' },
-              h('button', { className: 'mmx-btn', onClick: () => void openEntry('data') }, t('wbOpenData')),
-              h('button', { className: 'mmx-btn', onClick: () => void openEntry('global') }, t('wbOpenGlobal')),
-              h('button', { className: 'mmx-btn', onClick: () => void openEntry('project') }, t('wbOpenProject')),
-              h('button', { className: 'mmx-btn', onClick: () => void openEntry('hostPersona') }, t('wbOpenHostPersona')),
+              h('button', { className: 'mmx-btn', title: status?.paths?.data?.path || '', onClick: () => void openEntry('data') }, t('wbOpenData')),
+              h('button', { className: 'mmx-btn', onClick: () => void copyPath('data') }, t('wbCopyPath')),
+              h('button', { className: 'mmx-btn', title: status?.paths?.global?.path || '', onClick: () => void openEntry('global') }, t('wbOpenGlobal')),
+              h('button', { className: 'mmx-btn', title: status?.paths?.project?.path || '', onClick: () => void openEntry('project') }, t('wbOpenProject')),
+              h('button', { className: 'mmx-btn', title: status?.paths?.hostPersona?.path || '', onClick: () => void openEntry('hostPersona') }, t('wbOpenHostPersona')),
               h('button', { className: 'mmx-btn', onClick: () => void openEntry('conventions') }, t('wbOpenConventions')),
               h('button', { className: 'mmx-btn', onClick: () => void openEntry('persona') }, t('wbOpenPersona')),
               h('button', { className: 'mmx-btn', onClick: () => void openEntry('references') }, t('wbOpenReferences')),
-              h('button', { className: 'mmx-btn', onClick: () => void openEntry('chats') }, t('wbOpenChats')))),
+              h('button', { className: 'mmx-btn', onClick: () => void openEntry('chats') }, t('wbOpenChats'))),
+            h('div', { className: 'mmx-hint', style: { wordBreak: 'break-all', marginTop: '6px' } }, status?.paths?.data?.path || '')),
 h('div', { className: 'mmx-row' },
             h('button', { className: 'mmx-btn mmx-btn-primary', onClick: () => void saveSettings() }, t('wbSaveSettings')),
             h('button', { className: 'mmx-btn', onClick: () => setDrawer('') }, t('wbClose'))),
