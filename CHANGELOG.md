@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+- Fixed archived entries being eligible for search/retrieval.
+- Fixed the identity prompt still describing project memory as a central project-key shard.
+- Injection trace now records the actual projected character count.
+- Auto-organizer now reads assistant/tool content nested under `message.content` and records an idle diagnostic state at registration.
+
 ## 0.2.1
 
 - Added a turn/end background organizer with daily logs and write-gate candidates.

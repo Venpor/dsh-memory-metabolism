@@ -145,6 +145,7 @@ assert.equal(approved.entry.status, 'active')
   const after = service.read({ scope: 'project', project: 'demo' }).length
   assert.equal(after, 0)
   assert.equal(service.read({ scope: 'global' }).length, before)
+assert.equal(service.search({ query: '部署前先跑 npm pack' }).some((entry) => entry.id === projectWrite.entry.id), false)
 }
 
 // Consolidation reports near-duplicates without editing.

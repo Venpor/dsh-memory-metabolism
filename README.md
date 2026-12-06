@@ -6,7 +6,7 @@ Local-first Markdown memory for DeepSeek Harness, with a full-page memory workbe
 
 *Screenshots use demo data.*
 
-Status: 0.2.1. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
+Status: 0.2.2. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
 
 ## Why
 
@@ -22,7 +22,7 @@ This plugin keeps memory as plain Markdown. Global memory lives in the shared da
 - Streaming replies over SSE, with visible tool chips and a stop button.
 - Global and project are persistence scopes. Reference documents are a separate library; working notes are session scratch, not long-term injection.
 - Write gate, FSRS-style retention, BM25 + MMR retrieval and duplicate reports.
-- Background organizer on `turn/end`: writes a daily evidence log, then sends extracted proposals through the same write gate (candidate by default).
+- Background organizer on `turn/end`: writes a daily evidence log, then sends extracted proposals through the same write gate (high-confidence may be active; the rest become candidates).
 - Diagnostics drawer with read-only injection preview, recent injection trace, organizer state and recent errors.
 - Settings dashboard for memory entries, candidates, injection trace, import and thresholds.
 - Theme-aware base surfaces. Progress bars and gauges use a fixed cyan/yellow/purple/green/red display palette so they stay legible on any DSH skin.
