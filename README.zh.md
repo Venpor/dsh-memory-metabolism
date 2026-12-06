@@ -6,13 +6,86 @@
 
 *截图为演示数据。*
 
-状态：0.2.4。记忆存储、工作台、聊天和整理已可用；写入阈值和留存参数仍可调整。
+状态：0.2.5。记忆存储、工作台、聊天和整理已可用；写入阈值和留存参数仍可调整。
 
 ## 为什么
 
 DSH 会话会换工作区。项目记忆不应该跟着当前目录消失，记忆助手也不应该必须借用主聊天窗口或另开一个 DSH 会话。
 
 插件把记忆保存为纯 Markdown。全局记忆在共享数据目录；项目记忆在项目自己的 `.deepseek-harness/MEMORY.md`，并带 `project.json` 和中央根目录登记表。记忆助手在插件内部运行，只有固定的记忆工具。
+
+## 算法
+
+目标不是记得越多越好，而是用可检查的算术，把真正值得留下的条目留在 Markdown 里。
+
+### 写入门
+
+每一条自动提案先打分：
+
+    z = -3.0
+      + 2.4 * explicit
+      + 1.8 * durability
+      + 0.8 * novelty
+      + 0.6 * recurrence
+      + 1.2 * consequence
+      + 0.8 * actionability
+      + 0.8 * sourceTrust
+      + 0.4 * scopeFit
+
+    p = sigmoid(z)
+
+| 特征 | 含义 |
+| --- | --- |
+| explicit | 调用方明确表示「记住」 |
+| durability / consequence | 请求的重要性，0..1 |
+| novelty | 1 - 与现有条目的最大 Jaccard 相似度 |
+| recurrence | 已有多少条相似条目（上限 3） |
+| actionability | 是否像命令或决策 |
+| sourceTrust | 用户 1.0、工具 0.8、系统 0.7、模型 0.45 |
+| scopeFit | global/project/reference 1.0，working 0.3 |
+
+p >= 0.65 写成 active；0.45 <= p < 0.65 写成 candidate；p < 0.45 丢弃自动提案。显式工具写入不会被静默丢弃。权重是手写且公开的，不是训练出来的黑箱；反馈会更新条目的信任与留存，写入分数随条目保存。
+
+### 近似合并
+
+追加前先用 Jaccard 找最接近的旧条目。达到 `mergeSimilarity`（0.8）就把新观察折进旧行，不再新增一条。新文本只有在「新增词多于丢失词」时才替换旧文本；importance 取两者最大值；记录合并次数。
+
+### 候选巩固
+
+自动提案第一次出现是 candidate：会被保存和审计，但不注入、不进入普通搜索。每有一个独立会话再次提出，就算一次复述：
+
+    S0 = 3
+    review(entry, 3) -> S = S * 1.8
+    S = 3 -> 5.4 -> 9.72
+
+`S >= consolidateStability`（9）时转 active。默认参数下就是两次跨会话复述。同一会话内重复不算。显式「记住」或手动批准立即转正。
+
+### 留存
+
+    R(t) = 1 / (1 + elapsedDays / (9 * S))
+
+成功使用会让 `S` 增长（rating 2: x1.15，3: x1.8，4: x2.4），失败会收缩（x0.45）；`D` 记录难度。`R < archiveRetrievability`（0.2）且 importance < 0.65 时进入 fading，随后写入 `archive/YYYY-MM-DD.md`，从不物理删除。
+
+### 召回
+
+BM25（拉丁词 + 中文二元组），再算：
+
+    0.50 * relevance + 0.15 * retention + 0.15 * importance
+    + 0.10 * trust + 0.10 * pinned
+
+MMR（`lambda = 0.72`）去掉近重复。candidate、archived、disputed、excluded 不进入结果。成功召回会调用 `recordUse`，抬高 `lastUsed`、`useCount` 和 `S`——记忆是被用出来的。
+
+### 参考文档
+
+长文档一文档一文件放在 `reference/`，按标题（约 900 字符）切块，用同一套 BM25 检索。命中的片段排在记忆结果之后；正文永不注入，`reference_read` 按需读全文。
+
+### 为什么不一样
+
+- 不用数据库、不用 embedding、不接向量服务：BM25 和 Jaccard 的分数可解释、可检查。
+- 上下文有界：每个文件按 `maxInjectionChars` 裁剪；参考正文不注入；索引里只有文档名。
+- 记忆有界：写入门挡掉自动噪音，近似条目合并，候选必须跨会话存活。
+- 状态可读：Markdown + 稳定 id，旁路元数据只是缓存，归档而不是删除。
+- 没有隐藏动作：整理器不改人格、不归档、不自动合并。
 
 ## 功能
 

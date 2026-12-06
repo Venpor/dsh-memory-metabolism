@@ -39,9 +39,9 @@ Features:
 | sourceTrust | user > tool > system > model |
 | scopeFit | global/project/reference > working |
 
-`p = sigmoid(w · x + b)`. Above `writeThreshold` the entry is active; between `candidateThreshold` and `writeThreshold` it is a candidate; below that it is rejected when the caller marked the write as automatic. Explicit tool writes are not silently dropped.
+`p = sigmoid(w · x + b)`, with initial weights explicit 2.4, durability 1.8, novelty 0.8, recurrence 0.6, consequence 1.2, actionability 0.8, sourceTrust 0.8, scopeFit 0.4 and bias -3.0. Above `writeThreshold` the entry is active; between `candidateThreshold` and `writeThreshold` it is a candidate; below that it is rejected when the caller marked the write as automatic. Explicit tool writes are not silently dropped.
 
-Near-duplicates are merged before insertion. If the best Jaccard similarity reaches `mergeSimilarity` (default 0.8), the new observation is folded into the existing entry (longer text wins when it adds information), its importance is raised to the maximum of both, and no second line is written. Exact duplicates follow the same path.
+Near-duplicates are merged before insertion. If the best Jaccard similarity reaches `mergeSimilarity` (default 0.8), the new observation is folded into the existing entry. The longer text replaces the old one only when it adds more tokens than it loses; importance is raised to the maximum of both, the merge count is recorded, and no second line is written. Exact duplicates follow the same path.
 
 A candidate does not become active through an ad-hoc counter. Each independent session that proposes it again counts as a rehearsal: `review(entry, 3)` raises FSRS stability `S`. When `S` reaches `consolidateStability` (default 9, roughly two cross-session rehearsals) the entry becomes active. Repeats inside one session do not count. An explicit "remember" or a manual approval still promotes immediately.
 

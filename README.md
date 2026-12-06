@@ -6,13 +6,86 @@ Local-first Markdown memory for DeepSeek Harness, with a full-page memory workbe
 
 *Screenshots use demo data.*
 
-Status: 0.2.4. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
+Status: 0.2.5. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
 
 ## Why
 
 DSH sessions change workspaces. Project memory should not disappear when the working directory changes, and a memory assistant should not need the main chat window or a separate agent session to edit it.
 
 This plugin keeps memory as plain Markdown. Global memory lives in the shared data directory; project memory lives in the project's own `.deepseek-harness/MEMORY.md`, with `project.json` and a small registry for identity and migration. The memory assistant runs inside the plugin with a fixed, restricted tool set.
+
+## The algorithm
+
+The goal is not to store more. It is to keep a small, auditable set of Markdown entries and decide, with visible arithmetic, what deserves to stay.
+
+### Write gate
+
+Every automatic proposal is scored before it can become memory:
+
+    z = -3.0
+      + 2.4 * explicit
+      + 1.8 * durability
+      + 0.8 * novelty
+      + 0.6 * recurrence
+      + 1.2 * consequence
+      + 0.8 * actionability
+      + 0.8 * sourceTrust
+      + 0.4 * scopeFit
+
+    p = sigmoid(z)
+
+| Feature | Meaning |
+| --- | --- |
+| explicit | the caller marked this as an explicit "remember" |
+| durability, consequence | requested importance, 0..1 |
+| novelty | 1 - max Jaccard similarity against existing entries |
+| recurrence | how many existing entries are already similar (capped at 3) |
+| actionability | imperative or decision wording |
+| sourceTrust | user 1.0, tool 0.8, system 0.7, model 0.45 |
+| scopeFit | global/project/reference 1.0, working 0.3 |
+
+p >= 0.65 writes an active entry; 0.45 <= p < 0.65 writes a candidate; p < 0.45 drops an automatic proposal. Explicit tool writes are never silently dropped. The weights are hand-set and visible, not a trained black box: feedback updates the entry's trust and retention, and the score is stored with the entry.
+
+### Near-duplicate merge
+
+Before appending, the closest existing entry is compared by Jaccard token similarity. At or above `mergeSimilarity` (0.8) the observation is folded into the existing line instead of creating a second one. The longer text wins only when it adds more tokens than it loses; importance is raised to the maximum of both; the merge count is recorded.
+
+### Candidate consolidation
+
+A first automatic proposal becomes a candidate: stored and auditable, but not injected and not returned by normal search. Each independent session that proposes it again is a rehearsal:
+
+    S0 = 3
+    review(entry, 3) -> S = S * 1.8
+    S = 3 -> 5.4 -> 9.72
+
+When `S >= consolidateStability` (9), the candidate becomes active. Under the defaults that is two cross-session rehearsals. Repeats inside one session are ignored. An explicit "remember" or a manual approval promotes immediately.
+
+### Retention
+
+    R(t) = 1 / (1 + elapsedDays / (9 * S))
+
+`S` grows on successful use (rating 2: x1.15, 3: x1.8, 4: x2.4) and shrinks on failure (x0.45). `D` tracks difficulty. An entry becomes `fading` when `R < archiveRetrievability` (0.2) and importance is below 0.65; it is moved to `archive/YYYY-MM-DD.md`, never deleted.
+
+### Retrieval
+
+BM25 over Latin words and CJK bigrams, then:
+
+    0.50 * relevance + 0.15 * retention + 0.15 * importance
+    + 0.10 * trust + 0.10 * pinned
+
+MMR (`lambda = 0.72`) removes near-duplicates from the final set. Candidates, archived, disputed and excluded entries are filtered out. A successful retrieval calls `recordUse`, which raises `lastUsed`, `useCount` and `S` - using memory is what keeps it.
+
+### Reference documents
+
+Long documents are one file per name under `reference/`, chunked by heading (about 900 characters), and searched with the same BM25 scorer. Matching chunks are appended after memory results; the body is never injected. `reference_read` returns the full text on demand.
+
+### Why this is different
+
+- No database, no embeddings, no vector service: deterministic BM25 and Jaccard scores that can be inspected.
+- Bounded context: each file is clipped to `maxInjectionChars`; reference bodies are never injected; only the index carries document names.
+- Bounded memory: the gate rejects automatic noise, near-duplicates merge, and candidates must survive independent sessions.
+- Human-readable state: Markdown with stable ids, sidecar metadata as a cache, archive instead of delete.
+- No hidden actor: the organizer never edits persona, never archives and never merges on its own.
 
 ## Features
 
