@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.6
+
+- Added a passive About tab to the settings console: version, repository, npm and license links, plus one GitHub Star entry. It renders only when the tab is opened; there are no startup popups, reminders or automatic prompts.
+- Documented the algorithm and its tradeoffs in README.md and README.zh.md: write-gate weights and thresholds, near-duplicate merge, cross-session candidate consolidation, FSRS retention, BM25 + MMR retrieval, reference chunking and the bounded-context rationale. docs/DETAIL.md now lists the exact write-gate weights.
+
 ## 0.2.5
 
 - Reference documents are a first-class library: one file per name under `reference/`, a workbench panel with size/updated/preview/open, raw-document chunk search, and a dedicated read route. Reference bodies stay out of the injection budget; only names appear in the memory index.

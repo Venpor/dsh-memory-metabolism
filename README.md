@@ -6,7 +6,7 @@ Local-first Markdown memory for DeepSeek Harness, with a full-page memory workbe
 
 *Screenshots use demo data.*
 
-Status: 0.2.5. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
+Status: 0.2.6. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
 
 ## Why
 
@@ -98,7 +98,7 @@ Long documents are one file per name under `reference/`, chunked by heading (abo
 - Reference panel: one file per long document, searchable by default, full text read on demand, never injected into the prompt budget.
 - Background organizer on `turn/end`: writes a daily evidence log, then sends extracted proposals through the same write gate. Non-explicit proposals become candidates; a candidate is promoted only after cross-session rehearsal pushes stability S past the consolidation threshold.
 - Diagnostics drawer with read-only injection preview, recent injection trace, organizer state and recent errors.
-- Settings dashboard for memory entries, candidates, injection trace, import and thresholds.
+- Settings dashboard for memory entries, candidates, injection trace, import and thresholds. Its About tab lists the version, repository, npm and license links, plus one GitHub Star entry; it appears only when opened, with no popups or automatic prompts.
 - Theme-aware base surfaces. Progress bars and gauges use a fixed cyan/yellow/purple/green/red display palette so they stay legible on any DSH skin.
 - No database, no cloud service, no telemetry.
 

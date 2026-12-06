@@ -109,6 +109,7 @@ assert.equal(feedback.status, 200)
 assert.equal(feedback.body.ok, true)
 
 assert.equal(typeof status.body.paths.global.path, 'string')
+assert.match(status.body.version, /^\d+\.\d+\.\d+$/)
 
 const projectWrite = await request('/write', {
   method: 'POST',

@@ -96,7 +96,7 @@ It never edits persona, archives, merges or runs commands. Plan mode and the plu
 
 ## Workbench and memory chat
 
-The plugin registers a sidebar entry and a full `main` view, following the same slot pattern as `dsh-github-flow`. The main pane contains the overview cards, the metabolism flow and a directly operable memory list. The assistant is a collapsible right sidebar with threads, chat and composer; organizer and chat settings open as drawers. The existing Settings section remains the memory administration panel.
+The plugin registers a sidebar entry and a full `main` view, following the same slot pattern as `dsh-github-flow`. The main pane contains the overview cards, the metabolism flow and a directly operable memory list. The assistant is a collapsible right sidebar with threads, chat and composer; organizer and chat settings open as drawers. The existing Settings section remains the memory administration panel. It also has a passive About tab with the plugin version, repository, npm and license links and one GitHub Star entry; nothing is shown or prompted until the tab is opened.
 
 The chat is a custom restricted agent loop, not a DSH session:
 
