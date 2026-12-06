@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3
+
+- Fixed candidate and fading entries being injected/previewed as if active; only active entries enter projections and status chars.
+- Fixed context projection removing deleted lines after active filtering.
+
 ## 0.2.2
 
 - Fixed archived entries being eligible for search/retrieval.

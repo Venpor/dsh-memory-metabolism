@@ -11,6 +11,7 @@ import { search } from '../lib/engines/bm25.js'
 import { scoreCandidate } from '../lib/engines/write-gate.js'
 import { resolveProjectKey } from '../lib/project.js'
 import { migrateFromMemoryPalace } from '../lib/migrate.js'
+import { previewProjections } from '../lib/preview.js'
 
 const temp = mkdtempSync(join(tmpdir(), 'memory-metabolism-'))
 const config = normalizeConfig({ dataDir: temp, writeThreshold: 0.65, candidateThreshold: 0.45 })
@@ -77,6 +78,8 @@ assert.equal(feedback.entry.useCount >= 1, true)
 const candidate = await service.write({ content: '今天下午可能要下雨。', scope: 'global', section: '杂项', importance: 0.3, explicit: false })
 assert.equal(candidate.ok, true)
 assert.equal(candidate.entry.status, 'candidate')
+const candidatePreview = previewProjections({ store, config, projectKey: 'demo', service })
+assert.equal(candidatePreview.sections.some((section) => section.text.includes('今天下午可能要下雨')), false)
 const approved = service.approve({ id: candidate.entry.id })
 assert.equal(approved.ok, true)
 assert.equal(approved.entry.status, 'active')

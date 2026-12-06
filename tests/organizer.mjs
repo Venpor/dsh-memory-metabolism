@@ -65,7 +65,7 @@ assert.equal(parseProposals('```json\n[{"content":"这是一条足够长的记�
 assert.equal(parseProposals('not json').length, 0)
 
 await service.write({ content: '用户偏好简短回答。', scope: 'global', section: '偏好', importance: 0.7 })
-const preview = previewProjections({ store, config, projectKey: 'organizer-test' })
+const preview = previewProjections({ store, config, projectKey: 'organizer-test', service })
 assert.equal(preview.project, 'organizer-test')
 assert.equal(preview.sections.some((section) => section.title === '全局记忆'), true)
 assert.equal(preview.totalChars > 0, true)
