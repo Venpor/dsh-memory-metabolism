@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.1
+
+- Added a turn/end background organizer with daily logs and write-gate candidates.
+- Added a diagnostics drawer with read-only injection preview, recent injections, organizer state and recent errors.
 
 - Project memory now lives in `<project>/.deepseek-harness/MEMORY.md`; `project.json` and the root registry handle identity and collisions.
 - Legacy central project shards are merged into the local file on first registration, with backups.
@@ -11,7 +14,7 @@
 
 - Main pane is now the memory workbench: a searchable memory list with direct useful/approve/archive actions.
 - The assistant is a collapsible right sidebar instead of the main chat surface.
-- Retrieval now calls recordUse, reinforcing lastUsed, useCount and FSRS stability on real searches and injections.
+- Retrieval now calls recordUse, reinforcing lastUsed, useCount and FSRS stability on real searches.
 
 ## 0.2.0
 

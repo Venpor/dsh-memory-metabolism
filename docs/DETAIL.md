@@ -71,6 +71,23 @@ The trace records projection snapshots (file headings + ids) and search results 
 
 Limitations: the projection is a user message, not a system message. It is visible in the conversation history. This is intentional; it makes the injection auditable and survives compaction.
 
+## Auto organizer
+
+The organizer listens to `session/event` and keeps a per-session buffer of real user, assistant and tool-result text. A request may span several agent turns, so `turn/end` only resets a quiet timer; it does not settle immediately. A new user message settles the previous request first.
+
+After the quiet period it:
+
+1. Writes the buffered request to `<project>/.deepseek-harness/memory/YYYY-MM-DD.md` as evidence.
+2. Calls a model without tools and asks for a JSON array of durable proposals.
+3. Sends each proposal through `service.write` with the same write gate and deduplication. Non-explicit content becomes a candidate; explicit "remember" requests may become active.
+4. Persists the run summary in `meta/organizer.json` and errors in `meta/errors.jsonl`.
+
+It never edits persona, archives, merges or runs commands. Plan mode and the plugin chat do not feed it. The model call can be disabled with `autoOrganize=false`.
+
+## Diagnostics
+
+`GET /diagnostics` returns a read-only report: resolved paths, the exact projection sections that would be injected (with character counts and truncation), recent injection traces, the last organizer run and recent errors. The preview reads files but does not call a model or write anything. The workbench opens it from the header "Diagnostics" button.
+
 ## Workbench and memory chat
 
 The plugin registers a sidebar entry and a full `main` view, following the same slot pattern as `dsh-github-flow`. The main pane contains the overview cards, the metabolism flow and a directly operable memory list. The assistant is a collapsible right sidebar with threads, chat and composer; organizer and chat settings open as drawers. The existing Settings section remains the memory administration panel.

@@ -69,6 +69,8 @@ window.__ModuleLoader__.load({
         wbProjects: '项目', wbThreadProject: '项目', wbError: '出错：{error}', wbStopped: '已停止。', wbToolSearch: '搜索记忆', wbToolRead: '读取记忆', wbToolStatus: '记忆状态', wbToolConsolidate: '重复检查', wbToolApply: '应用记忆',
         wbTools: '工具', wbDeleteHint: '删除后不可恢复。', wbModelHint: '只用于本插件聊天，不影响主会话。',
         wbMemory: '记忆条目', wbAssistantPanel: '记忆助手', wbSearchMemory: '搜索记忆…', wbAll: '全部', wbNoMemory: '没有匹配的条目。',
+        wbAutoOrganize: '自动整理', wbAutoOrganizeHint: '每段请求安静后后台提炼日志和候选；不会自动改人格或归档。',
+        wbDiagnostics: '诊断', wbInjectionPreview: '注入预览', wbLastInjections: '最近注入', wbOrganizerState: '自动整理器', wbErrors: '最近错误', wbNoDiagnostics: '暂无诊断数据。', wbPreviewTotal: '合计', wbTruncated: '已截断', wbDiagRefresh: '刷新诊断', wbNoErrors: '没有记录错误。', wbNoOrganizer: '还没有运行记录。',
         wbFileEntries: '文件入口', wbOpenData: '数据目录', wbOpenGlobal: '全局记忆', wbOpenProject: '项目记忆', wbOpenPersona: '插件人格', wbOpenConventions: '协作约定', wbOpenHostPersona: 'AGENTS.md', wbOpenReferences: '参考文档', wbOpenChats: '对话记录', wbMoved: '已重新分级。', wbMoveToGlobal: '移到用户级', wbMoveToProject: '移到项目级', wbNoForget: '免遗忘', wbOpenFailed: '打开失败：{error}', wbPathHint: '只打开已知文件/目录，不接受任意路径。',
         wbUseful: '有用', wbApprove: '批准', wbArchiveConfirm: '归档这条记忆？归档后不再注入，但不会物理删除。', wbMemoryHint: '主区域直接浏览和操作；助手只在需要时处理。', wbRetention: '留存', wbShowAssistant: '显示助手', wbHideAssistant: '收起助手', wbDirectAction: '直接操作',
       },
@@ -134,6 +136,8 @@ window.__ModuleLoader__.load({
         wbProjects: 'Projects', wbThreadProject: 'Project', wbError: 'Error: {error}', wbStopped: 'Stopped.', wbToolSearch: 'Search memory', wbToolRead: 'Read memory', wbToolStatus: 'Memory status', wbToolConsolidate: 'Duplicate scan', wbToolApply: 'Apply memory',
         wbTools: 'Tools', wbDeleteHint: 'This cannot be undone.', wbModelHint: 'Only for this plugin chat; does not affect the main session.',
         wbMemory: 'Memories', wbAssistantPanel: 'Memory assistant', wbSearchMemory: 'Search memories…', wbAll: 'All', wbNoMemory: 'No matching memories.',
+        wbAutoOrganize: 'Auto-organize', wbAutoOrganizeHint: 'After a request settles, extract a daily log and memory candidates in the background; never edits persona or archives on its own.',
+        wbDiagnostics: 'Diagnostics', wbInjectionPreview: 'Injection preview', wbLastInjections: 'Recent injections', wbOrganizerState: 'Auto organizer', wbErrors: 'Recent errors', wbNoDiagnostics: 'No diagnostics yet.', wbPreviewTotal: 'Total', wbTruncated: 'truncated', wbDiagRefresh: 'Refresh diagnostics', wbNoErrors: 'No recorded errors.', wbNoOrganizer: 'No organizer run yet.',
         wbFileEntries: 'File entries', wbOpenData: 'Data folder', wbOpenGlobal: 'Global memory', wbOpenProject: 'Project memory', wbOpenPersona: 'Plugin persona', wbOpenConventions: 'Conventions', wbOpenHostPersona: 'AGENTS.md', wbOpenReferences: 'References', wbOpenChats: 'Chat logs', wbMoved: 'Reclassified.', wbMoveToGlobal: 'Move to user', wbMoveToProject: 'Move to project', wbNoForget: 'No-forget', wbOpenFailed: 'Open failed: {error}', wbPathHint: 'Only known files/folders can be opened; arbitrary paths are rejected.',
         wbUseful: 'Useful', wbApprove: 'Approve', wbArchiveConfirm: 'Archive this memory? It will stop being injected, but is not deleted.', wbMemoryHint: 'Browse and act directly in the main area; use the assistant only when needed.', wbRetention: 'Retention', wbShowAssistant: 'Show assistant', wbHideAssistant: 'Hide assistant', wbDirectAction: 'Direct actions',
       },
@@ -612,6 +616,8 @@ window.__ModuleLoader__.load({
       const [memFilter, setMemFilter] = useState('all')
       const [memBusy, setMemBusy] = useState(false)
       const [sideOpen, setSideOpen] = useState(true)
+      const [diagnostics, setDiagnostics] = useState(null)
+      const [diagBusy, setDiagBusy] = useState(false)
       const abortRef = useRef(null)
       const bodyRef = useRef(null)
       const activeRef = useRef('')
@@ -671,6 +677,18 @@ window.__ModuleLoader__.load({
         } catch (error) {
           setNotice({ kind: 'err', text: tx('wbOpenFailed', { error: error.message }) })
         }
+      }
+
+      const openDiagnostics = async () => {
+        setDrawer('diagnostics')
+        setDiagBusy(true)
+        try {
+          const project = status?.lastProject || ''
+          const doc = await call('/api/memory-metabolism/diagnostics' + (project ? '?project=' + encodeURIComponent(project) : ''))
+          setDiagnostics(doc)
+        } catch (error) {
+          setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) })
+        } finally { setDiagBusy(false) }
       }
 
       const reclassifyMemory = async (entry) => {
@@ -907,6 +925,8 @@ window.__ModuleLoader__.load({
             assistantModel: settings.assistantModel || '',
             chatHistoryChars: Number(settings.chatHistoryChars) || 24000,
             chatMaxRounds: Number(settings.chatMaxRounds) || 6,
+            autoOrganize: settings.autoOrganize !== false,
+            autoOrganizeModel: settings.autoOrganizeModel || '',
             assistantMaxInputChars: Number(settings.assistantMaxInputChars) || 120000,
           })
           const state = await call('/api/memory-metabolism/status')
@@ -1003,6 +1023,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'mmx-actions' },
           h('button', { className: 'mmx-btn', onClick: () => void loadAll() }, t('wbRefresh')),
           h('button', { className: 'mmx-btn mmx-btn-org', onClick: () => void openOrganizer() }, t('wbOrganize')),
+          h('button', { className: 'mmx-btn', onClick: () => void openDiagnostics() }, t('wbDiagnostics')),
           h('button', { className: 'mmx-btn', onClick: () => setSideOpen((value) => !value) }, sideOpen ? t('wbHideAssistant') : t('wbShowAssistant')),
           h('button', { className: 'mmx-btn mmx-btn-primary', onClick: () => void createThread() }, '+ ' + t('wbNewChat')),
           h('button', { className: 'mmx-btn', onClick: () => { setDrawer('settings'); setSettings({ ...(status?.config || {}) }) } }, t('wbSettings'))))
@@ -1143,7 +1164,11 @@ window.__ModuleLoader__.load({
           h('div', { className: 'mmx-field' }, h('label', null, t('wbHistory')), h('input', { type: 'number', min: '4000', step: '1000', value: settings.chatHistoryChars || 24000, onChange: (event) => setSettings({ ...settings, chatHistoryChars: Number(event.target.value) }) })),
           h('div', { className: 'mmx-field' }, h('label', null, t('wbRounds')), h('input', { type: 'number', min: '1', max: '12', value: settings.chatMaxRounds || 6, onChange: (event) => setSettings({ ...settings, chatMaxRounds: Number(event.target.value) }) })),
           h('div', { className: 'mmx-field' }, h('label', null, t('wbDocLimit')), h('input', { type: 'number', min: '1000', step: '1000', value: settings.assistantMaxInputChars || 120000, onChange: (event) => setSettings({ ...settings, assistantMaxInputChars: Number(event.target.value) }) })),
-                    h('div', { className: 'mmx-section' },
+                    h('label', { className: 'mmx-row', style: { alignItems: 'center', gap: '8px' } },
+            h('input', { type: 'checkbox', checked: settings.autoOrganize !== false, onChange: (event) => setSettings({ ...settings, autoOrganize: event.target.checked }) }),
+            h('span', null, t('wbAutoOrganize')),
+            h('span', { className: 'mmx-hint' }, t('wbAutoOrganizeHint'))),
+          h('div', { className: 'mmx-section' },
             h('div', { className: 'mmx-section-title' }, t('wbFileEntries')),
             h('div', { className: 'mmx-hint' }, t('wbPathHint')),
             h('div', { className: 'mmx-file-grid' },
@@ -1159,6 +1184,47 @@ h('div', { className: 'mmx-row' },
             h('button', { className: 'mmx-btn mmx-btn-primary', onClick: () => void saveSettings() }, t('wbSaveSettings')),
             h('button', { className: 'mmx-btn', onClick: () => setDrawer('') }, t('wbClose'))),
           h('div', { className: 'mmx-notice' }, t('wbModelHint')))) : null
+
+      const diagnosticsDrawer = drawer === 'diagnostics' ? h('div', { className: 'mmx-drawer' },
+        h('div', { className: 'mmx-drawer-head' },
+          h('div', { className: 'mmx-drawer-title' }, t('wbDiagnostics')),
+          h('button', { className: 'mmx-drawer-close', onClick: () => setDrawer('') }, '×')),
+        h('div', { className: 'mmx-drawer-body' },
+          diagBusy ? h('div', { className: 'mmx-empty' }, t('wbThinking')) : !diagnostics ? h('div', { className: 'mmx-empty' }, t('wbNoDiagnostics')) : h('div', null,
+            h('div', { className: 'mmx-section' },
+              h('div', { className: 'mmx-section-title' }, t('wbInjectionPreview')),
+              h('div', { className: 'mmx-kv' }, h('span', null, t('wbPreviewTotal')), h('b', null, (diagnostics.preview?.totalChars || 0) + ' / ' + (diagnostics.preview?.budget || 0))),
+              h('div', { className: 'mmx-list' }, (diagnostics.preview?.sections || []).length
+                ? diagnostics.preview.sections.map((item, index) => h('div', { key: index, className: 'mmx-list-item' },
+                  h('b', null, item.title), ' · ' + item.clippedChars + ' / ' + item.chars,
+                  item.truncated ? h('span', { className: 'mmx-badge mmx-c-yellow-text' }, t('wbTruncated')) : null,
+                  h('div', { className: 'mmx-hint' }, item.source || '')))
+                : h('div', { className: 'mmx-empty' }, t('wbNoDiagnostics')))),
+            h('div', { className: 'mmx-section' },
+              h('div', { className: 'mmx-section-title' }, t('wbLastInjections')),
+              h('div', { className: 'mmx-list' }, (diagnostics.lastInjections || []).length
+                ? diagnostics.lastInjections.map((row, index) => h('div', { key: index, className: 'mmx-list-item' },
+                  shortDate(row.time) + ' · ' + (row.project || '—') + ' · ' + (row.ids?.length || 0) + ' ids · ' + (row.chars || 0) + ' chars'))
+                : h('div', { className: 'mmx-empty' }, t('wbNoDiagnostics')))),
+            h('div', { className: 'mmx-section' },
+              h('div', { className: 'mmx-section-title' }, t('wbOrganizerState')),
+              h('div', { className: 'mmx-list' },
+                diagnostics.organizer?.time
+                  ? h('div', { className: 'mmx-list-item' },
+                    h('b', null, diagnostics.organizer.status || '—'), ' · ' + shortDate(diagnostics.organizer.time),
+                    h('div', { className: 'mmx-hint' }, 'model=' + (diagnostics.organizer.model || '—') + ' · proposals=' + (diagnostics.organizer.proposals || 0) + ' · written=' + (diagnostics.organizer.written || 0) + ' · candidates=' + (diagnostics.organizer.candidates || 0) + ' · skipped=' + (diagnostics.organizer.skipped || 0) + ' · ' + (diagnostics.organizer.durationMs || 0) + 'ms'),
+                    diagnostics.organizer.reason ? h('div', { className: 'mmx-hint' }, diagnostics.organizer.reason) : null,
+                    diagnostics.organizer.error ? h('div', { className: 'mmx-c-red-text' }, diagnostics.organizer.error) : null)
+                  : h('div', { className: 'mmx-empty' }, t('wbNoOrganizer')))),
+            h('div', { className: 'mmx-section' },
+              h('div', { className: 'mmx-section-title' }, t('wbErrors')),
+              h('div', { className: 'mmx-list' }, (diagnostics.errors || []).length
+                ? diagnostics.errors.slice(-8).reverse().map((row, index) => h('div', { key: index, className: 'mmx-list-item' },
+                  shortDate(row.time) + ' · ' + (row.stage || '—'), h('div', { className: 'mmx-c-red-text' }, row.message || '')))
+                : h('div', { className: 'mmx-empty' }, t('wbNoErrors')))),
+            h('div', { className: 'mmx-row' },
+              h('button', { className: 'mmx-btn', onClick: () => void openDiagnostics() }, t('wbDiagRefresh')),
+              h('button', { className: 'mmx-btn', onClick: () => setDrawer('') }, t('wbClose')))))) : null
 
       const modalEl = modal ? h('div', { className: 'mmx-modal-mask', onClick: () => setModal(null) },
         h('div', { className: 'mmx-modal', onClick: (event) => event.stopPropagation() },
@@ -1189,6 +1255,7 @@ h('div', { className: 'mmx-row' },
         layout,
         organizerDrawer,
         settingsDrawer,
+        diagnosticsDrawer,
         modalEl)
     }
 

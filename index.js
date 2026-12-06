@@ -6,6 +6,7 @@ import { registerTools } from './lib/tools.js'
 import { registerContext } from './lib/context.js'
 import { registerRoutes } from './lib/api.js'
 import { createChatStore } from './lib/chat/store.js'
+import { createAutoOrganizer } from './lib/organizer.js'
 
 export const name = 'memory-metabolism'
 
@@ -26,6 +27,13 @@ export const Config = Schema.object({
   staleDays: Schema.number().default(30).description('Soft stale window used by the console and diagnostics.'),
   archiveRetrievability: Schema.number().default(0.2).description('Archive low-importance entries below this retrievability.'),
   autoProject: Schema.boolean().default(true).description('Resolve the project key from the session cwd.'),
+  projectStorage: Schema.string().default('local').description('local: project memory inside the project; central: legacy central shards.'),
+  globalNoForget: Schema.boolean().default(true).description('User-level entries do not fade by default.'),
+  autoOrganize: Schema.boolean().default(true).description('After a request settles, extract durable memory candidates in the background.'),
+  autoOrganizeModel: Schema.string().default('').description('Provider/model for the background organizer. Empty = assistantModel.'),
+  autoOrganizeDelayMs: Schema.number().default(2500).description('Quiet period before an auto-organizer run.'),
+  autoOrganizeMaxChars: Schema.number().default(12000).description('Transcript budget for the auto organizer.'),
+  autoOrganizeMinChars: Schema.number().default(40).description('Skip shorter requests.'),
   assistantModel: Schema.string().default('').description('Provider/model for the in-plugin memory chat. Empty = use the last session model, then the first available model.'),
   assistantMaxInputChars: Schema.number().default(120000).description('Maximum document size accepted by the memory chat.'),
   chatHistoryChars: Schema.number().default(24000).description('How much prior chat text to send back to the model.'),
@@ -51,6 +59,8 @@ export function apply(ctx, config = {}) {
   const service = createService({ store, config: resolved })
   const chatStore = createChatStore(resolved.dataDir)
   chatStore.ensure()
+  const organizer = createAutoOrganizer({ ctx, service, store, config: resolved })
+  organizer.register()
 
   ctx.on('session/event', (session, event) => {
     if (event?.type === 'plan/mode' && session?.id) service.setPlanMode(session.id, event?.data?.active === true)
@@ -60,6 +70,6 @@ export function apply(ctx, config = {}) {
   registerContext({ ctx, service, store, config: resolved })
 
   ctx.inject(['webServer'], (webCtx) => {
-    registerRoutes({ ctx: webCtx, hostCtx: ctx, service, store, config: resolved, chatStore })
+    registerRoutes({ ctx: webCtx, hostCtx: ctx, service, store, config: resolved, chatStore, organizer })
   })
 }

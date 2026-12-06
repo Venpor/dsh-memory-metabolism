@@ -134,4 +134,11 @@ const badOpen = await request('/open', {
 })
 assert.equal(badOpen.status, 400)
 
+const diagnostics = await request('/diagnostics', { method: 'GET', url: '/api/memory-metabolism/diagnostics', headers: { 'x-memory-metabolism': '1' } })
+assert.equal(diagnostics.status, 200)
+assert.equal(diagnostics.body.ok, true)
+assert.equal(typeof diagnostics.body.preview.totalChars, 'number')
+assert.equal(Array.isArray(diagnostics.body.lastInjections), true)
+assert.equal(Array.isArray(diagnostics.body.errors), true)
+
 console.log('api tests passed')

@@ -25,5 +25,7 @@ jobs:
         run: node tests/chat-tools.mjs
       - name: Chat agent tests
         run: node tests/chat-agent.mjs
+      - name: Organizer tests
+        run: node tests/organizer.mjs
       - name: Package contents
         run: npm pack --dry-run

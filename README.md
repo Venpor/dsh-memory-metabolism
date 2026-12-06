@@ -6,7 +6,7 @@ Local-first Markdown memory for DeepSeek Harness, with a full-page memory workbe
 
 *Screenshots use demo data.*
 
-Status: 0.2.0. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
+Status: 0.2.1. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
 
 ## Why
 
@@ -22,6 +22,8 @@ This plugin keeps memory as plain Markdown. Global memory lives in the shared da
 - Streaming replies over SSE, with visible tool chips and a stop button.
 - Global and project are persistence scopes. Reference documents are a separate library; working notes are session scratch, not long-term injection.
 - Write gate, FSRS-style retention, BM25 + MMR retrieval and duplicate reports.
+- Background organizer on `turn/end`: writes a daily evidence log, then sends extracted proposals through the same write gate (candidate by default).
+- Diagnostics drawer with read-only injection preview, recent injection trace, organizer state and recent errors.
 - Settings dashboard for memory entries, candidates, injection trace, import and thresholds.
 - Theme-aware base surfaces. Progress bars and gauges use a fixed cyan/yellow/purple/green/red display palette so they stay legible on any DSH skin.
 - No database, no cloud service, no telemetry.
@@ -101,6 +103,9 @@ Memory is human-editable Markdown. Entry ids live in hidden HTML comments. Chat 
 | assistantMaxInputChars | 120000 | Document limit for chat attachments |
 | chatHistoryChars | 24000 | Prior chat text sent back to the model |
 | chatMaxRounds | 6 | Tool-call rounds per chat turn |
+| autoOrganize | true | Run the background organizer after a request settles |
+| autoOrganizeModel | empty | Organizer model; empty falls back to `assistantModel` |
+| autoOrganizeDelayMs | 2500 | Quiet period before the organizer runs |
 
 The workbench settings drawer edits chat-specific values and provides file entries for memory, persona, conventions and logs. The settings dashboard edits memory thresholds.
 
@@ -108,6 +113,7 @@ The workbench settings drawer edits chat-specific values and provides file entri
 
 - Memory, chat logs and metadata stay under the data directory you choose.
 - The workbench sends the current message, recent chat history, a compact memory summary and the attached text to the configured DSH model provider.
+- With auto-organize enabled, the settled request transcript is sent to the organizer model and a local daily log is written under `.deepseek-harness/memory/`. Disable it if transcripts contain secrets.
 - The assistant's tool list is fixed at five memory operations. It has no filesystem, shell, network or main-session tools.
 - HTTP routes require the x-memory-metabolism header and pass the host request gate when one exists.
 - Do not paste credentials, tokens or passwords into memory or chat. The console does not redact them.
