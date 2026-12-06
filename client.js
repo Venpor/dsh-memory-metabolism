@@ -11,7 +11,7 @@ window.__ModuleLoader__.load({
         nav: '记忆代谢', title: '记忆代谢',
         subtitle: '本地 Markdown 记忆：写入、遗忘、召回、巩固都在这里。默认只读，点编辑才改。',
         refresh: '刷新', loading: '读取中…',
-        total: '总条目', active: '活跃', candidate: '候选', fading: '淡忘', budget: '注入预算',
+        total: '总条目', active: '活跃', candidate: '候选', fading: '淡忘', budget: '注入预算', injectHint: '全局常驻记忆占用；项目与参考不计入这张卡，实际注入按文件分别裁剪。',
         project: '当前项目', lastProject: '最近项目', projectKey: '项目 key', dataDir: '数据目录',
         tabMemory: '记忆', tabCandidates: '候选', tabSession: '本次会话', tabOrganizer: '整理', tabSettings: '设置',
         organizerTitle: '让助手整理记忆',
@@ -58,7 +58,7 @@ window.__ModuleLoader__.load({
         selectHint: '从左边选一条记忆看详情。',
         wbTitle: '记忆代谢', wbSubtitle: '本地 Markdown 记忆助手', wbPlugin: '插件', wbLocal: '本地', wbMarkdown: 'Markdown',
         wbRefresh: '刷新', wbOrganize: '整理', wbNewChat: '新建对话', wbSettings: '设置',
-        wbTotal: '记忆总量', wbActive: '活跃', wbCandidate: '候选', wbFading: '淡忘', wbInjected: '注入占用', wbTotalChars: '总字符', wbProject: '当前项目', wbThreads: '对话', wbPending: '待整理',
+        wbTotal: '记忆总量', wbActive: '活跃', wbCandidate: '候选', wbFading: '淡忘', wbInjected: '全局常驻', wbTotalChars: '总字符', wbProject: '当前项目', wbThreads: '对话', wbPending: '待整理',
         wbFlow: '代谢流程', wbWrite: '写入', wbRecall: '召回', wbArchive: '归档', wbDisputed: '争议',
         wbChats: '对话', wbNew: '新对话', wbEmptyThreads: '还没有对话。新建一个开始。',
         wbLocalOnly: '本地 · 仅记忆工具', wbInput: '把文档或指令发给记忆助手…', wbSend: '发送', wbStop: '停止', wbAttach: '附文本文件', wbAttached: '已附：{name}', wbRemove: '移除',
@@ -66,21 +66,22 @@ window.__ModuleLoader__.load({
         wbRename: '重命名', wbFork: 'Fork', wbDelete: '删除', wbCancel: '取消', wbSave: '保存', wbConfirmDelete: '删除这个对话？',
         wbOrganizer: '整理记忆', wbCandidates: '候选', wbDuplicates: '重复组', wbDuplicateEntries: '涉及条目', wbFadingItems: '淡忘', wbScan: '扫描重复', wbAskOrganizer: '让助手整理', wbNoDup: '没有发现重复。', wbOrganizerHint: '先扫描，再让助手给出方案；不会自动改。',
         wbModel: '模型', wbAuto: '自动', wbHistory: '历史预算', wbRounds: '最大工具轮数', wbDocLimit: '文档上限', wbSaveSettings: '保存设置', wbSettingsSaved: '设置已保存。', wbClose: '关闭',
-        wbProjects: '项目', wbThreadProject: '项目', wbError: '出错：{error}', wbStopped: '已停止。', wbToolSearch: '搜索记忆', wbToolRead: '读取记忆', wbToolStatus: '记忆状态', wbToolConsolidate: '重复检查', wbToolApply: '应用记忆',
+        wbProjects: '项目', wbThreadProject: '项目', wbError: '出错：{error}', wbStopped: '已停止。', wbToolSearch: '搜索记忆', wbToolRead: '读取记忆', wbToolStatus: '记忆状态', wbToolConsolidate: '重复检查', wbToolApply: '应用记忆', wbToolReference: '读取参考',
         wbTools: '工具', wbDeleteHint: '删除后不可恢复。', wbModelHint: '只用于本插件聊天，不影响主会话。',
         wbMemory: '记忆条目', wbAssistantPanel: '记忆助手', wbSearchMemory: '搜索记忆…', wbAll: '全部', wbNoMemory: '没有匹配的条目。',
         wbAutoOrganize: '自动整理', wbAutoOrganizeHint: '每段请求安静后后台提炼日志和候选；不会自动改人格或归档。',
         wbDiagnostics: '诊断', wbInjectionPreview: '注入预览', wbLastInjections: '最近注入', wbOrganizerState: '自动整理器', wbErrors: '最近错误', wbNoDiagnostics: '暂无诊断数据。', wbPreviewTotal: '合计', wbTruncated: '已截断', wbDiagRefresh: '刷新诊断', wbNoErrors: '没有记录错误。', wbNoOrganizer: '还没有运行记录。',
-        wbAllProjectsChars: '全部项目合计',
-        wbOpened: '已打开：{path}', wbCopyPath: '复制数据路径', wbPathCopied: '路径已复制。', wbInjectedNote: '全局 + 当前项目',
+        wbAllProjectsChars: '全部项目合计', wbProjectFilter: '项目', wbAllProjects: '全部项目', wbOpening: '正在打开…',
+        wbOpened: '已打开：{path}', wbCopyPath: '复制数据路径', wbPathCopied: '路径已复制。', wbInjectedNote: '全局常驻，不含项目',
         wbFileEntries: '文件入口', wbOpenData: '数据目录', wbOpenGlobal: '全局记忆', wbOpenProject: '项目记忆', wbOpenPersona: '插件人格', wbOpenConventions: '协作约定', wbOpenHostPersona: 'AGENTS.md', wbOpenReferences: '参考文档', wbOpenChats: '对话记录', wbMoved: '已重新分级。', wbMoveToGlobal: '移到用户级', wbMoveToProject: '移到项目级', wbNoForget: '免遗忘', wbOpenFailed: '打开失败：{error}', wbPathHint: '只打开已知文件/目录，不接受任意路径。',
         wbUseful: '有用', wbApprove: '批准', wbArchiveConfirm: '归档这条记忆？归档后不再注入，但不会物理删除。', wbMemoryHint: '主区域直接浏览和操作；助手只在需要时处理。', wbRetention: '留存', wbShowAssistant: '显示助手', wbHideAssistant: '收起助手', wbDirectAction: '直接操作',
+        wbReferences: '参考文档', wbReferencesHint: '长文档按需读取，不占注入预算；正文不进上下文。', wbNoReferences: '还没有参考文档。把 .md 放进 reference/ 目录即可。', wbReferenceOpen: '打开文件', wbReferencePreview: '预览', wbReferenceClose: '收起预览', wbReferenceSize: '大小', wbReferenceUpdated: '更新', wbReferenceReadFailed: '读取失败：{error}', wbStability: '强度', wbRehearsals: '复述', wbMerged: '已合并',
       },
       en: {
         nav: 'Memory metabolism', title: 'Memory metabolism',
         subtitle: 'Local Markdown memory: write, forget, retrieve and consolidate. Read-only until you press Edit.',
         refresh: 'Refresh', loading: 'Reading…',
-        total: 'Entries', active: 'Active', candidate: 'Candidates', fading: 'Fading', budget: 'Injection budget',
+        total: 'Entries', active: 'Active', candidate: 'Candidates', fading: 'Fading', budget: 'Injection budget', injectHint: 'Global resident memory only; project and reference are separate, and injection is clipped per file.',
         project: 'Project', lastProject: 'Last project', projectKey: 'Project key', dataDir: 'Data directory',
         tabMemory: 'Memory', tabCandidates: 'Candidates', tabSession: 'This session', tabOrganizer: 'Organize', tabSettings: 'Settings',
         organizerTitle: 'Ask the organizer',
@@ -127,7 +128,7 @@ window.__ModuleLoader__.load({
         selectHint: 'Pick a memory on the left to see its details.',
         wbTitle: 'Memory metabolism', wbSubtitle: 'Local Markdown memory assistant', wbPlugin: 'Plugin', wbLocal: 'Local', wbMarkdown: 'Markdown',
         wbRefresh: 'Refresh', wbOrganize: 'Organize', wbNewChat: 'New chat', wbSettings: 'Settings',
-        wbTotal: 'Memories', wbActive: 'Active', wbCandidate: 'Candidates', wbFading: 'Fading', wbInjected: 'Injected', wbTotalChars: 'Total chars', wbProject: 'Current project', wbThreads: 'Chats', wbPending: 'To organize',
+        wbTotal: 'Memories', wbActive: 'Active', wbCandidate: 'Candidates', wbFading: 'Fading', wbInjected: 'Global resident', wbTotalChars: 'Total chars', wbProject: 'Current project', wbThreads: 'Chats', wbPending: 'To organize',
         wbFlow: 'Metabolism flow', wbWrite: 'Write', wbRecall: 'Recall', wbArchive: 'Archive', wbDisputed: 'Disputed',
         wbChats: 'Chats', wbNew: 'New chat', wbEmptyThreads: 'No conversations yet. Start one.',
         wbLocalOnly: 'Local · memory tools only', wbInput: 'Send a document or instruction to the memory assistant…', wbSend: 'Send', wbStop: 'Stop', wbAttach: 'Attach text file', wbAttached: 'Attached: {name}', wbRemove: 'Remove',
@@ -135,15 +136,16 @@ window.__ModuleLoader__.load({
         wbRename: 'Rename', wbFork: 'Fork', wbDelete: 'Delete', wbCancel: 'Cancel', wbSave: 'Save', wbConfirmDelete: 'Delete this conversation?',
         wbOrganizer: 'Organize memory', wbCandidates: 'Candidates', wbDuplicates: 'Duplicate groups', wbDuplicateEntries: 'Entries involved', wbFadingItems: 'Fading', wbScan: 'Scan duplicates', wbAskOrganizer: 'Ask the assistant', wbNoDup: 'No duplicates found.', wbOrganizerHint: 'Scan first, then ask the assistant for a plan; nothing is applied automatically.',
         wbModel: 'Model', wbAuto: 'Auto', wbHistory: 'History budget', wbRounds: 'Max tool rounds', wbDocLimit: 'Document limit', wbSaveSettings: 'Save settings', wbSettingsSaved: 'Settings saved.', wbClose: 'Close',
-        wbProjects: 'Projects', wbThreadProject: 'Project', wbError: 'Error: {error}', wbStopped: 'Stopped.', wbToolSearch: 'Search memory', wbToolRead: 'Read memory', wbToolStatus: 'Memory status', wbToolConsolidate: 'Duplicate scan', wbToolApply: 'Apply memory',
+        wbProjects: 'Projects', wbThreadProject: 'Project', wbError: 'Error: {error}', wbStopped: 'Stopped.', wbToolSearch: 'Search memory', wbToolRead: 'Read memory', wbToolStatus: 'Memory status', wbToolConsolidate: 'Duplicate scan', wbToolApply: 'Apply memory', wbToolReference: 'Read reference',
         wbTools: 'Tools', wbDeleteHint: 'This cannot be undone.', wbModelHint: 'Only for this plugin chat; does not affect the main session.',
         wbMemory: 'Memories', wbAssistantPanel: 'Memory assistant', wbSearchMemory: 'Search memories…', wbAll: 'All', wbNoMemory: 'No matching memories.',
         wbAutoOrganize: 'Auto-organize', wbAutoOrganizeHint: 'After a request settles, extract a daily log and memory candidates in the background; never edits persona or archives on its own.',
         wbDiagnostics: 'Diagnostics', wbInjectionPreview: 'Injection preview', wbLastInjections: 'Recent injections', wbOrganizerState: 'Auto organizer', wbErrors: 'Recent errors', wbNoDiagnostics: 'No diagnostics yet.', wbPreviewTotal: 'Total', wbTruncated: 'truncated', wbDiagRefresh: 'Refresh diagnostics', wbNoErrors: 'No recorded errors.', wbNoOrganizer: 'No organizer run yet.',
-        wbAllProjectsChars: 'all projects total',
-        wbOpened: 'Opened: {path}', wbCopyPath: 'Copy data path', wbPathCopied: 'Path copied.', wbInjectedNote: 'global + current project',
+        wbAllProjectsChars: 'all projects total', wbProjectFilter: 'Project', wbAllProjects: 'All projects', wbOpening: 'Opening…',
+        wbOpened: 'Opened: {path}', wbCopyPath: 'Copy data path', wbPathCopied: 'Path copied.', wbInjectedNote: 'global resident, excluding projects',
         wbFileEntries: 'File entries', wbOpenData: 'Data folder', wbOpenGlobal: 'Global memory', wbOpenProject: 'Project memory', wbOpenPersona: 'Plugin persona', wbOpenConventions: 'Conventions', wbOpenHostPersona: 'AGENTS.md', wbOpenReferences: 'References', wbOpenChats: 'Chat logs', wbMoved: 'Reclassified.', wbMoveToGlobal: 'Move to user', wbMoveToProject: 'Move to project', wbNoForget: 'No-forget', wbOpenFailed: 'Open failed: {error}', wbPathHint: 'Only known files/folders can be opened; arbitrary paths are rejected.',
         wbUseful: 'Useful', wbApprove: 'Approve', wbArchiveConfirm: 'Archive this memory? It will stop being injected, but is not deleted.', wbMemoryHint: 'Browse and act directly in the main area; use the assistant only when needed.', wbRetention: 'Retention', wbShowAssistant: 'Show assistant', wbHideAssistant: 'Hide assistant', wbDirectAction: 'Direct actions',
+        wbReferences: 'Reference docs', wbReferencesHint: 'Long documents are read on demand and never enter the injection budget.', wbNoReferences: 'No reference docs yet. Put .md files in reference/.', wbReferenceOpen: 'Open file', wbReferencePreview: 'Preview', wbReferenceClose: 'Hide preview', wbReferenceSize: 'Size', wbReferenceUpdated: 'Updated', wbReferenceReadFailed: 'Read failed: {error}', wbStability: 'Stability', wbRehearsals: 'Rehearsals', wbMerged: 'Merged',
       },
     }
 
@@ -289,7 +291,7 @@ window.__ModuleLoader__.load({
       '.mmx-btn:hover:not(:disabled){background:var(--mmx-hover)}.mmx-btn:disabled{opacity:.45;cursor:default}',
       '.mmx-btn-primary{border-color:transparent;background:var(--mmx-c-cyan);color:#fff}.mmx-btn-primary:hover:not(:disabled){filter:brightness(1.06);background:var(--mmx-c-cyan)}',
       '.mmx-btn-org{border-color:color-mix(in srgb,var(--mmx-c-purple) 42%,var(--mmx-border));color:var(--mmx-c-purple);background:color-mix(in srgb,var(--mmx-c-purple) 8%,var(--mmx-surface))}',
-      '.mmx-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}',
+      '.mmx-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}',
       '.mmx-card{border:1px solid var(--mmx-border);border-radius:9px;background:var(--mmx-surface);padding:13px 14px;min-width:0;position:relative;overflow:hidden}',
       '.mmx-card:after{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--mmx-c-cyan) 35%,transparent),transparent)}',
       '.mmx-card-label{color:var(--mmx-caption);font-size:10px;line-height:14px;text-transform:uppercase;letter-spacing:.09em;margin-bottom:5px}',
@@ -383,12 +385,17 @@ window.__ModuleLoader__.load({
       '.mmx-panel-title{font-size:13px;font-weight:650}.mmx-panel-sub{font-size:11px;line-height:16px;color:var(--mmx-muted);margin-top:2px}',
       '.mmx-panel-count{font-size:12px;color:var(--mmx-c-cyan);font-variant-numeric:tabular-nums}',
       '.mmx-memory-toolbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--mmx-border);flex-wrap:wrap}',
+      '.mmx-memory-project{height:30px;max-width:180px;border:1px solid var(--mmx-border);border-radius:7px;background:var(--mmx-bg);color:var(--mmx-text);padding:0 7px;font:inherit;font-size:11px}',
       '.mmx-memory-search{flex:1 1 220px;height:30px;border:1px solid var(--mmx-border);border-radius:7px;background:var(--mmx-bg);color:var(--mmx-text);padding:0 9px;font:inherit;font-size:12px;outline:none}',
       '.mmx-memory-search:focus{border-color:color-mix(in srgb,var(--mmx-c-cyan) 45%,var(--mmx-border))}',
       '.mmx-filter-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap}',
       '.mmx-filter{height:26px;padding:0 8px;border:1px solid var(--mmx-border);border-radius:999px;background:transparent;color:var(--mmx-muted);font-size:11px;cursor:pointer}',
       '.mmx-filter.on{color:var(--mmx-c-cyan);border-color:color-mix(in srgb,var(--mmx-c-cyan) 38%,var(--mmx-border));background:color-mix(in srgb,var(--mmx-c-cyan) 8%,transparent)}',
       '.mmx-memory-list{display:flex;flex-direction:column;max-height:min(430px,calc(100vh - 500px));overflow:auto}',
+      '.mmx-memory-group{display:flex;flex-direction:column}',
+      '.mmx-memory-group-head{display:flex;align-items:center;gap:7px;padding:6px 14px;background:var(--mmx-surface-2);border-top:1px solid var(--mmx-border);border-bottom:1px solid var(--mmx-border);font-size:11px;color:var(--mmx-muted)}',
+      '.mmx-memory-group-head b{color:var(--mmx-text);font-weight:600}',
+      '.mmx-memory-group-head .mmx-btn{height:22px;padding:0 7px;font-size:10px;margin-left:auto}',
       '.mmx-memory-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 14px;border-bottom:1px solid var(--mmx-border)}',
       '.mmx-memory-row:last-child{border-bottom:0}.mmx-memory-row:hover{background:var(--mmx-hover)}',
       '.mmx-memory-main{min-width:0;flex:1}.mmx-memory-text{font-size:12px;line-height:18px;color:var(--mmx-text);white-space:pre-wrap;overflow-wrap:anywhere}',
@@ -398,6 +405,8 @@ window.__ModuleLoader__.load({
       '.mmx-file-grid{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
       '.mmx-file-grid .mmx-btn{height:26px;padding:0 8px;font-size:11px}',
       '.mmx-panel-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--mmx-border);color:var(--mmx-caption);font-size:10px}',
+      '.mmx-reference-preview{padding:10px 14px;border-top:1px solid var(--mmx-border);background:var(--mmx-surface-2)}',
+      '.mmx-reference-preview pre{max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:11px;line-height:17px;margin:6px 0 0;color:var(--mmx-text)}',
       '@media (max-width:1100px){.mmx-layout{flex-direction:column}.mmx-assistant{width:100%;flex-basis:auto;height:560px;position:static}}',
       '@media (max-width:760px){.mmx-memory-toolbar{align-items:stretch}.mmx-memory-search{flex-basis:100%}.mmx-memory-row{flex-direction:column}.mmx-memory-actions{justify-content:flex-start}}',
     ].join('\n')
@@ -424,10 +433,121 @@ window.__ModuleLoader__.load({
       const [importReport, setImportReport] = useState(null)
       const [dupReport, setDupReport] = useState(null)
       const [importCwd, setImportCwd] = useState('')
+      const [refPreview, setRefPreview] = useState(null)
       const budget = status?.budget || 1
-      const used = status?.chars || 0
+      const used = status?.globalChars ?? status?.chars ?? 0
+      const referenceDocs = status?.referenceDocs || []
       const usedRatio = used / Math.max(1, budget)
       const budgetTone = usedRatio > 0.95 ? 'bad' : usedRatio > 0.8 ? 'warn' : ''
+
+      const needle = query.trim().toLowerCase()
+      const visible = entries.filter((entry) => {
+        if (filter !== 'all' && entry.status !== filter) return false
+        if (needle && !String(entry.text || '').toLowerCase().includes(needle)) return false
+        return true
+      })
+      const candidates = entries.filter((entry) => entry.status === 'candidate')
+      const selected = selectedId ? entries.find((entry) => entry.id === selectedId) || null : null
+
+      const previewReference = async (name) => {
+        try {
+          const doc = await call('/api/memory-metabolism/reference?name=' + encodeURIComponent(name))
+          setRefPreview({ name, content: doc.content || '' })
+        } catch (error) {
+          setNotice({ kind: 'err', text: String(error.message || error) })
+        }
+      }
+      const sizeLabel = (bytes) => {
+        const value = Number(bytes) || 0
+        if (value < 1024) return value + ' B'
+        if (value < 1024 * 1024) return (value / 1024).toFixed(1) + ' KB'
+        return (value / 1024 / 1024).toFixed(1) + ' MB'
+      }
+
+      const load = async () => {
+        setLoading(true)
+        try {
+          const state = await call('/api/memory-metabolism/status')
+          const list = await call('/api/memory-metabolism/entries')
+          const traceDoc = await call('/api/memory-metabolism/trace')
+          setStatus(state)
+          setSettings({ ...(state.config || {}) })
+          setEntries(list.entries || [])
+          setTrace(traceDoc.trace || [])
+        } catch (error) {
+          setNotice({ kind: 'err', text: String(error.message || error) })
+        } finally {
+          setLoading(false)
+        }
+      }
+      useEffect(() => { void load() }, [])
+
+      const saveNew = async () => {
+        setBusy('save')
+        try {
+          await call('/api/memory-metabolism/write', { content: draft.content, scope: draft.scope, section: draft.section, project: draft.project })
+          setDraft({ content: '', scope: 'project', section: '', project: '' })
+          setFormOpen(false)
+          await load()
+        } catch (error) {
+          setNotice({ kind: 'err', text: String(error.message || error) })
+        } finally {
+          setBusy('')
+        }
+      }
+      const saveEdit = async () => {
+        if (!editing) return
+        setBusy('edit')
+        try {
+          await call('/api/memory-metabolism/update', { id: editing.id, text: editText, section: editSection })
+          setEditing(null)
+          await load()
+        } catch (error) {
+          setNotice({ kind: 'err', text: String(error.message || error) })
+        } finally {
+          setBusy('')
+        }
+      }
+      const feedback = async (id, signal) => {
+        setBusy('feedback')
+        try { await call('/api/memory-metabolism/feedback', { id, signal }); await load() }
+        catch (error) { setNotice({ kind: 'err', text: String(error.message || error) }) }
+        finally { setBusy('') }
+      }
+      const archive = async (id) => {
+        if (!id || !window.confirm(t('wbArchiveConfirm') || 'Archive this memory?')) return
+        setBusy('archive')
+        try { await call('/api/memory-metabolism/archive', { id }); await load() }
+        catch (error) { setNotice({ kind: 'err', text: String(error.message || error) }) }
+        finally { setBusy('') }
+      }
+      const approve = async (id) => {
+        setBusy('approve')
+        try { await call('/api/memory-metabolism/approve', { id }); await load() }
+        catch (error) { setNotice({ kind: 'err', text: String(error.message || error) }) }
+        finally { setBusy('') }
+      }
+      const saveSettings = async () => {
+        setBusy('settings')
+        try { await call('/api/memory-metabolism/config', { ...settings }); await load() }
+        catch (error) { setNotice({ kind: 'err', text: String(error.message || error) }) }
+        finally { setBusy('') }
+      }
+      const runImport = async (dryRun) => {
+        setBusy('import')
+        try {
+          const doc = await call('/api/memory-metabolism/import', { dryRun, cwd: importCwd || undefined })
+          setImportReport(doc.report || doc)
+          await load()
+        } catch (error) { setNotice({ kind: 'err', text: String(error.message || error) }) }
+        finally { setBusy('') }
+      }
+      const runConsolidation = async () => {
+        setBusy('consolidate')
+        try { setDupReport(await call('/api/memory-metabolism/consolidate', {})) }
+        catch (error) { setNotice({ kind: 'err', text: String(error.message || error) }) }
+        finally { setBusy('') }
+      }
 
       const entryCard = (entry) => h('div', {
         key: entry.id, className: 'mm-entry' + (selectedId === entry.id ? ' on' : ''), onClick: () => setSelectedId(entry.id),
@@ -436,6 +556,9 @@ window.__ModuleLoader__.load({
         h('div', { className: 'mm-entry-meta' },
           h('span', null, scopeLabel(t, entry)),
           h('span', null, entry.section), h('span', null, typeLabel(t, entry.type)),
+          entry.status === 'candidate' ? h('span', null, t('wbStability') + ' ' + (Number(entry.stability) || 3)) : null,
+          entry.rehearsals ? h('span', null, t('wbRehearsals') + ' ' + entry.rehearsals) : null,
+          entry.mergeCount ? h('span', null, t('wbMerged') + ' ' + entry.mergeCount) : null,
           h('span', null, '强度 ' + pct(entry.retention) + '%'),
           h('span', null, '信任 ' + pct(entry.trust) + '%'),
           h('span', null, '最近 ' + (entry.lastUsed ? shortDate(entry.lastUsed) : '从未')),
@@ -468,9 +591,9 @@ window.__ModuleLoader__.load({
             h('div', { className: 'mm-metric' }, h('div', { className: 'mm-metric-label' }, t('active')), h('div', { className: 'mm-metric-value' }, String(status?.counts?.active ?? '—')), h('div', { className: 'mm-metric-note' }, t('metricActiveNote'))),
             h('div', { className: 'mm-metric' }, h('div', { className: 'mm-metric-label' }, t('candidate')), h('div', { className: 'mm-metric-value' }, String(status?.counts?.candidate ?? '—')), h('div', { className: 'mm-metric-note' }, t('metricCandidateNote'))),
             h('div', { className: 'mm-metric' }, h('div', { className: 'mm-metric-label' }, t('fading')), h('div', { className: 'mm-metric-value' }, String(status?.counts?.fading ?? '—')), h('div', { className: 'mm-metric-note' }, t('metricFadingNote'))),
-            h('div', { className: 'mm-metric' }, h('div', { className: 'mm-metric-label' }, t('budget')), h('div', { className: 'mm-metric-value' }, pct(usedRatio) + '%'), h('div', { className: 'mm-metric-note' }, used + ' / ' + budget)),
+            h('div', { className: 'mm-metric' }, h('div', { className: 'mm-metric-label' }, t('wbInjected')), h('div', { className: 'mm-metric-value' }, pct(usedRatio) + '%'), h('div', { className: 'mm-metric-note' }, t('wbInjectedNote') + ' · ' + used + ' / ' + budget)),
           ),
-          h('div', { className: 'mm-budget' }, h(Bar, { value: usedRatio, tone: budgetTone }), h('div', { className: 'mm-hint' }, '注入预算按每个文件各自计算；超过 100% 时只注入截断后的内容。')),
+          h('div', { className: 'mm-budget' }, h(Bar, { value: usedRatio, tone: budgetTone }), h('div', { className: 'mm-hint' }, t('injectHint'))),
         ),
         formOpen ? h('div', { className: 'mm-form' },
           h('div', { className: 'mm-label' }, t('newTitle')),
@@ -489,6 +612,7 @@ window.__ModuleLoader__.load({
           h('button', { className: 'mm-tab' + (tab === 'memory' ? ' on' : ''), onClick: () => setTab('memory') }, t('tabMemory')),
           h('button', { className: 'mm-tab' + (tab === 'candidates' ? ' on' : ''), onClick: () => setTab('candidates') }, t('tabCandidates') + ' (' + candidates.length + ')'),
           h('button', { className: 'mm-tab' + (tab === 'session' ? ' on' : ''), onClick: () => setTab('session') }, t('tabSession')),
+          h('button', { className: 'mm-tab' + (tab === 'reference' ? ' on' : ''), onClick: () => setTab('reference') }, t('wbReferences') + ' (' + referenceDocs.length + ')'),
           h('button', { className: 'mm-tab' + (tab === 'settings' ? ' on' : ''), onClick: () => setTab('settings') }, t('tabSettings')),
         ),
         tab === 'memory' ? h('div', null,
@@ -534,10 +658,27 @@ window.__ModuleLoader__.load({
             h('div', { className: 'mm-trace-row' }, h('b', null, t('traceTime')), h('b', null, t('traceProject')), h('b', null, t('traceCount')), h('b', null, t('traceIds'))),
             trace.slice().reverse().map((row, index) => h('div', { className: 'mm-trace-row', key: index }, h('span', null, shortDate(row.time)), h('span', null, row.project || '—'), h('span', null, String((row.ids || []).length)), h('span', null, (row.ids || []).slice(0, 6).join(', ') + ((row.ids || []).length > 6 ? '…' : ''))))),
         ) : null,
+        tab === 'reference' ? h('div', null,
+          h('div', { className: 'mm-hint', style: { marginBottom: 8 } }, t('wbReferencesHint')),
+          referenceDocs.length === 0
+            ? h('div', { className: 'mm-empty' }, t('wbNoReferences'))
+            : h('div', { className: 'mm-list' }, referenceDocs.map((doc) => h('div', { key: doc.name, className: 'mm-entry' },
+              h('div', { className: 'mm-entry-top' }, h('div', { className: 'mm-entry-text' }, doc.name), h('span', { className: 'mm-pill' }, sizeLabel(doc.size))),
+              h('div', { className: 'mm-entry-meta' }, h('span', null, doc.updated ? shortDate(doc.updated) : '—')),
+              h('div', { className: 'mm-entry-actions' },
+                h('button', { className: 'mm-mini', onClick: () => void previewReference(doc.name) }, t('wbReferencePreview')))))),
+          refPreview ? h('div', { className: 'mm-detail mm-detail-side' },
+            h('div', { className: 'mm-row', style: { justifyContent: 'space-between' } },
+              h('b', null, refPreview.name),
+              h('button', { className: 'mm-mini', onClick: () => setRefPreview(null) }, t('wbReferenceClose'))),
+            h('div', { className: 'mm-detail-text' }, refPreview.content)) : null,
+        ) : null,
         tab === 'settings' ? h('div', null,
           h('div', { className: 'mm-settings' },
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('writeThreshold')), h('input', { className: 'mm-input', type: 'number', step: '0.01', min: '0', max: '1', value: settings.writeThreshold ?? '', onChange: (event) => setSettings({ ...settings, writeThreshold: Number(event.target.value) }) })),
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('candidateThreshold')), h('input', { className: 'mm-input', type: 'number', step: '0.01', min: '0', max: '1', value: settings.candidateThreshold ?? '', onChange: (event) => setSettings({ ...settings, candidateThreshold: Number(event.target.value) }) })),
+            h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, 'mergeSimilarity'), h('input', { className: 'mm-input', type: 'number', step: '0.01', min: '0', max: '1', value: settings.mergeSimilarity ?? '', onChange: (event) => setSettings({ ...settings, mergeSimilarity: Number(event.target.value) }) })),
+            h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, 'consolidateStability'), h('input', { className: 'mm-input', type: 'number', min: '1', step: '1', value: settings.consolidateStability ?? '', onChange: (event) => setSettings({ ...settings, consolidateStability: Number(event.target.value) }) })),
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('maxInjectionChars')), h('input', { className: 'mm-input', type: 'number', min: '500', step: '100', value: settings.maxInjectionChars ?? '', onChange: (event) => setSettings({ ...settings, maxInjectionChars: Number(event.target.value) }) })),
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('retrieveTopK')), h('input', { className: 'mm-input', type: 'number', min: '1', step: '1', value: settings.retrieveTopK ?? '', onChange: (event) => setSettings({ ...settings, retrieveTopK: Number(event.target.value) }) })),
             h('label', { className: 'mm-field' }, h('span', { className: 'mm-label' }, t('staleDays')), h('input', { className: 'mm-input', type: 'number', min: '1', step: '1', value: settings.staleDays ?? '', onChange: (event) => setSettings({ ...settings, staleDays: Number(event.target.value) }) })),
@@ -582,7 +723,7 @@ window.__ModuleLoader__.load({
     }
 
     function toolLabel(t, name) {
-      const map = { memory_search: 'wbToolSearch', memory_read: 'wbToolRead', memory_status: 'wbToolStatus', memory_consolidate: 'wbToolConsolidate', memory_apply: 'wbToolApply' }
+      const map = { memory_search: 'wbToolSearch', memory_read: 'wbToolRead', memory_status: 'wbToolStatus', memory_consolidate: 'wbToolConsolidate', memory_apply: 'wbToolApply', reference_read: 'wbToolReference' }
       return t(map[name] || name)
     }
 
@@ -619,6 +760,8 @@ window.__ModuleLoader__.load({
       const [memQuery, setMemQuery] = useState('')
       const [memFilter, setMemFilter] = useState('all')
       const [memBusy, setMemBusy] = useState(false)
+      const [openStatus, setOpenStatus] = useState(null)
+      const [refPreview, setRefPreview] = useState(null)
       const [sideOpen, setSideOpen] = useState(true)
       const [diagnostics, setDiagnostics] = useState(null)
       const [diagBusy, setDiagBusy] = useState(false)
@@ -675,11 +818,23 @@ window.__ModuleLoader__.load({
         setMemEntries(entriesDoc.entries || [])
       }
 
-      const openEntry = async (kind) => {
+      const previewReference = async (name) => {
         try {
-          const result = await call('/api/memory-metabolism/open', { kind, project: status?.lastProject })
+          const doc = await call('/api/memory-metabolism/reference?name=' + encodeURIComponent(name))
+          setRefPreview({ name, content: doc.content || '' })
+        } catch (error) {
+          setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) })
+        }
+      }
+
+      const openEntry = async (kind, project) => {
+        setOpenStatus({ kind: 'busy', text: t('wbOpening') })
+        try {
+          const result = await call('/api/memory-metabolism/open', { kind, project: project || status?.lastProject, name: kind === 'reference' ? project : undefined })
+          setOpenStatus({ kind: 'ok', text: tx('wbOpened', { path: result.path || '' }) })
           setNotice({ kind: 'ok', text: tx('wbOpened', { path: result.path || '' }) })
         } catch (error) {
+          setOpenStatus({ kind: 'err', text: tx('wbOpenFailed', { error: error.message }) })
           setNotice({ kind: 'err', text: tx('wbOpenFailed', { error: error.message }) })
         }
       }
@@ -701,6 +856,7 @@ window.__ModuleLoader__.load({
         if (!path) return
         try {
           await navigator.clipboard.writeText(path)
+          setOpenStatus({ kind: 'ok', text: t('wbPathCopied') })
           setNotice({ kind: 'ok', text: t('wbPathCopied') })
         } catch (error) { setNotice({ kind: 'err', text: tx('wbError', { error: error.message }) }) }
       }
@@ -969,7 +1125,7 @@ window.__ModuleLoader__.load({
       const fading = counts.fading || 0
       const archived = counts.archived || 0
       const disputed = counts.disputed || 0
-      const chars = status?.chars || 0
+      const chars = status?.globalChars ?? status?.chars ?? 0
       const totalChars = status?.totalChars || 0
       const budget = status?.budget || 1
       const ratio = Math.min(1, chars / Math.max(1, budget))
@@ -1009,12 +1165,17 @@ window.__ModuleLoader__.load({
             h('div', { className: 'mmx-ring', style: { '--mmx-pct': pctValue + '%' } }, h('span', null, pctValue + '%')),
             h('div', null,
               h('div', { className: 'mmx-card-value', style: { fontSize: '18px' } }, chars, h('small', null, '/ ' + budget)),
-              h('div', { className: 'mmx-card-note' }, t('wbInjectedNote') + ' · ' + t('wbAllProjectsChars') + ' ' + totalChars)))),
+              h('div', { className: 'mmx-card-note' }, t('wbInjectedNote'))))),
         h('div', { className: 'mmx-card' },
           h('div', { className: 'mmx-card-label' }, t('wbPending')),
           h('div', { className: 'mmx-card-value' }, candidate + (orgReport?.duplicateGroups?.length || 0), h('small', null, t('wbCandidate') + ' + ' + t('wbDuplicates'))),
           h('div', { className: 'mmx-card-note' }, t('wbOrganizerHint')),
-          h('div', { style: { marginTop: '8px' } }, h('button', { className: 'mmx-btn mmx-btn-org', onClick: () => void openOrganizer() }, t('wbOrganize')))))
+          h('div', { style: { marginTop: '8px' } }, h('button', { className: 'mmx-btn mmx-btn-org', onClick: () => void openOrganizer() }, t('wbOrganize')))),
+        h('div', { className: 'mmx-card' },
+          h('div', { className: 'mmx-card-label' }, t('wbReferences')),
+          h('div', { className: 'mmx-card-value' }, (status?.referenceDocs || []).length),
+          h('div', { className: 'mmx-card-note' }, t('wbReferencesHint')),
+          h('div', { style: { marginTop: '8px' } }, h('button', { className: 'mmx-btn', onClick: () => void openEntry('references') }, t('wbOpenReferences')))))
 
       const flow = h('div', { className: 'mmx-flow' },
         h('div', { className: 'mmx-flow-head' },
@@ -1099,7 +1260,8 @@ window.__ModuleLoader__.load({
         { key: 'fading', label: 'statusFading' },
       ]
       const needle = memQuery.trim().toLowerCase()
-      const filteredMemories = memEntries.filter((entry) => {
+      const memoryEntries = memEntries.filter((entry) => entry.scope === 'global' || entry.scope === 'project')
+      const filteredMemories = memoryEntries.filter((entry) => {
         if (memFilter === 'global' && entry.scope !== 'global') return false
         if (memFilter === 'project' && entry.scope !== 'project') return false
         if (memFilter === 'candidate' && entry.status !== 'candidate') return false
@@ -1107,6 +1269,21 @@ window.__ModuleLoader__.load({
         if (needle && !String(entry.text || '').toLowerCase().includes(needle)) return false
         return true
       })
+      const memoryGroups = []
+      const projectGroups = new Map()
+      for (const entry of filteredMemories) {
+        if (entry.scope === 'project') {
+          if (!projectGroups.has(entry.key)) projectGroups.set(entry.key, [])
+          projectGroups.get(entry.key).push(entry)
+        }
+      }
+      if (memFilter !== 'project') {
+        const globalEntries = filteredMemories.filter((entry) => entry.scope === 'global')
+        if (globalEntries.length) memoryGroups.push({ key: '__global', label: t('scopeGlobal'), entries: globalEntries })
+      }
+      for (const [key, entries] of [...projectGroups.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+        memoryGroups.push({ key, label: key, entries })
+      }
       const memoryRow = (entry) => h('div', { key: entry.id, className: 'mmx-memory-row' },
         h('div', { className: 'mmx-memory-main' },
           h('div', { className: 'mmx-memory-text' }, entry.text),
@@ -1114,6 +1291,9 @@ window.__ModuleLoader__.load({
             h('span', { className: 'mmx-badge' }, t(scopeKey(entry.scope))),
             entry.section ? h('span', { className: 'mmx-badge' }, entry.section) : null,
             h('span', { className: 'mmx-badge' }, t(statusKey(entry.status))),
+            entry.status === 'candidate' ? h('span', { className: 'mmx-badge mmx-c-yellow-text' }, t('wbStability') + ' ' + (Number(entry.stability) || 3)) : null,
+            entry.rehearsals ? h('span', { className: 'mmx-badge' }, t('wbRehearsals') + ' ' + entry.rehearsals) : null,
+            entry.mergeCount ? h('span', { className: 'mmx-badge' }, t('wbMerged') + ' ' + entry.mergeCount) : null,
             entry.pinned ? h('span', { className: 'mmx-badge mmx-badge-accent' }, t('wbNoForget')) : null,
             h('span', { className: 'mmx-badge' }, Math.round((Number(entry.retention) || 0) * 100) + '% ' + t('wbRetention')))),
         h('div', { className: 'mmx-memory-actions' },
@@ -1128,23 +1308,65 @@ window.__ModuleLoader__.load({
           h('div', null,
             h('div', { className: 'mmx-panel-title' }, t('wbMemory')),
             h('div', { className: 'mmx-panel-sub' }, t('wbMemoryHint'))),
-          h('div', { className: 'mmx-panel-count' }, filteredMemories.length + ' / ' + memEntries.length)),
+          h('div', { className: 'mmx-panel-count' }, filteredMemories.length + ' / ' + memoryEntries.length)),
         h('div', { className: 'mmx-memory-toolbar' },
           h('input', { className: 'mmx-memory-search', value: memQuery, placeholder: t('wbSearchMemory'), onChange: (event) => setMemQuery(event.target.value) }),
           h('div', { className: 'mmx-filter-bar' }, memoryFilters.map((filter) => h('button', { key: filter.key, className: 'mmx-filter' + (memFilter === filter.key ? ' on' : ''), onClick: () => setMemFilter(filter.key) }, t(filter.label)))),
           h('button', { className: 'mmx-btn', onClick: () => void openEntry('data') }, t('wbOpenData')),
           h('button', { className: 'mmx-btn', disabled: memBusy, onClick: () => void refreshMemories() }, t('wbRefresh'))),
-        h('div', { className: 'mmx-memory-list' }, filteredMemories.length
-          ? filteredMemories.slice(0, 80).map(memoryRow)
+        h('div', { className: 'mmx-memory-list' }, memoryGroups.length
+          ? memoryGroups.map((group) => h('div', { className: 'mmx-memory-group', key: group.key },
+            h('div', { className: 'mmx-memory-group-head' },
+              h('b', null, group.label),
+              h('span', { className: 'mmx-badge' }, String(group.entries.length)),
+              group.key !== '__global'
+                ? h('button', { className: 'mmx-btn', onClick: () => void openEntry('project', group.key) }, t('wbOpenProject'))
+                : null),
+            group.entries.slice(0, 80).map(memoryRow)))
           : h('div', { className: 'mmx-empty' }, t('wbNoMemory'))),
         h('div', { className: 'mmx-panel-foot' },
           h('span', null, t('wbDirectAction')),
           h('span', null, t('wbRetention') + ' · ' + total + ' ' + t('wbTotal'))))
 
+      const formatSize = (bytes) => {
+        const value = Number(bytes) || 0
+        if (value < 1024) return value + ' B'
+        if (value < 1024 * 1024) return (value / 1024).toFixed(1) + ' KB'
+        return (value / 1024 / 1024).toFixed(1) + ' MB'
+      }
+      const referenceDocs = status?.referenceDocs || []
+      const referencePanel = h('section', { className: 'mmx-memory-panel' },
+        h('div', { className: 'mmx-panel-head' },
+          h('div', null,
+            h('div', { className: 'mmx-panel-title' }, t('wbReferences')),
+            h('div', { className: 'mmx-panel-sub' }, t('wbReferencesHint'))),
+          h('div', { className: 'mmx-panel-count' }, referenceDocs.length)),
+        h('div', { className: 'mmx-memory-toolbar' },
+          h('button', { className: 'mmx-btn', onClick: () => void openEntry('references') }, t('wbOpenReferences')),
+          h('button', { className: 'mmx-btn', disabled: memBusy, onClick: () => void refreshMemories() }, t('wbRefresh'))),
+        h('div', { className: 'mmx-memory-list' }, referenceDocs.length
+          ? referenceDocs.map((doc) => h('div', { key: doc.name, className: 'mmx-memory-row' },
+            h('div', { className: 'mmx-memory-main' },
+              h('div', { className: 'mmx-memory-text' }, doc.name),
+              h('div', { className: 'mmx-memory-meta' },
+                h('span', { className: 'mmx-badge' }, formatSize(doc.size)),
+                doc.updated ? h('span', { className: 'mmx-badge' }, shortDate(doc.updated)) : null)),
+            h('div', { className: 'mmx-memory-actions' },
+              h('button', { className: 'mmx-btn', onClick: () => void previewReference(doc.name) }, t('wbReferencePreview')),
+              h('button', { className: 'mmx-btn', onClick: () => void openEntry('reference', doc.name) }, t('wbReferenceOpen')))))
+          : h('div', { className: 'mmx-empty' }, t('wbNoReferences'))),
+        refPreview
+          ? h('div', { className: 'mmx-reference-preview' },
+            h('div', { className: 'mmx-row', style: { justifyContent: 'space-between', alignItems: 'center' } },
+              h('b', null, refPreview.name),
+              h('button', { className: 'mmx-btn', onClick: () => setRefPreview(null) }, t('wbReferenceClose'))),
+            h('pre', null, refPreview.content))
+          : null)
+
       const assistantSide = h('aside', { className: 'mmx-assistant' }, chatHead, threadPicker, chatBody, composer)
 
       const layout = h('div', { className: 'mmx-layout' },
-        h('main', { className: 'mmx-main' }, overviewCards, flow, memoryPanel),
+        h('main', { className: 'mmx-main' }, overviewCards, flow, referencePanel, memoryPanel),
         sideOpen ? assistantSide : null)
       const organizerDrawer = drawer === 'organizer' ? h('div', { className: 'mmx-drawer' },
         h('div', { className: 'mmx-drawer-head' },
@@ -1195,7 +1417,9 @@ window.__ModuleLoader__.load({
               h('button', { className: 'mmx-btn', onClick: () => void openEntry('persona') }, t('wbOpenPersona')),
               h('button', { className: 'mmx-btn', onClick: () => void openEntry('references') }, t('wbOpenReferences')),
               h('button', { className: 'mmx-btn', onClick: () => void openEntry('chats') }, t('wbOpenChats'))),
-            h('div', { className: 'mmx-hint', style: { wordBreak: 'break-all', marginTop: '6px' } }, status?.paths?.data?.path || '')),
+            h('div', { className: 'mmx-hint', style: { wordBreak: 'break-all', marginTop: '6px' } }, t('wbOpenData') + ': ' + (status?.paths?.data?.path || '')),
+            h('div', { className: 'mmx-hint', style: { wordBreak: 'break-all' } }, t('wbOpenProject') + ': ' + (status?.paths?.project?.path || '')),
+            openStatus ? h('div', { className: 'mmx-notice' + (openStatus.kind === 'err' ? ' err' : ''), style: { marginTop: '6px' } }, openStatus.text) : null),
 h('div', { className: 'mmx-row' },
             h('button', { className: 'mmx-btn mmx-btn-primary', onClick: () => void saveSettings() }, t('wbSaveSettings')),
             h('button', { className: 'mmx-btn', onClick: () => setDrawer('') }, t('wbClose'))),

@@ -29,7 +29,7 @@ const ctx = {
     stream(options) {
       call++
       assert.equal(Array.isArray(options.tools), true)
-      assert.equal(options.tools.length, 5)
+      assert.equal(options.tools.length, 6)
       return (async function* () {
         if (call === 1) {
           yield { type: 'text-delta', text: '准备写入。' }

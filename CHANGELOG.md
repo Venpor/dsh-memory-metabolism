@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.5
+
+- Reference documents are a first-class library: one file per name under `reference/`, a workbench panel with size/updated/preview/open, raw-document chunk search, and a dedicated read route. Reference bodies stay out of the injection budget; only names appear in the memory index.
+- `memory_search` now accepts `scope` and includes reference snippets by default. `scope=global` and `scope=project` no longer leak the other scope; `scope=all` still spans projects and reference.
+- `memory_write` accepts `name` for reference documents; `memory_read` already supported the reference scope.
+- Candidates consolidate through memory strength, not an evidence counter: near-duplicate writes merge into one entry, cross-session rehearsals raise FSRS stability `S` via `review`, and `S >= consolidateStability` (default 9) promotes the candidate. Repeats in the same session do not count; explicit writes and manual approval still promote immediately.
+- Added `mergeSimilarity` (default 0.8) and `consolidateStability` (default 9) settings.
+- Fixed the workbench crash from a stale `setMemProject` call and the settings console's missing filtered lists/action handlers. Added a Reference tab to the settings console and a reference overview card/panel to the workbench; the injection display now shows global resident usage only.
+- Opening a known folder now reuses the existing Explorer window and brings it to the foreground instead of stacking another copy behind the app. The foreground step falls back to a short Alt tap because Windows blocks background processes from stealing focus.
+
 ## 0.2.4
 
 - Made file-entry opening await the Explorer spawn, use the absolute Windows explorer path, and report success/failure in the UI.

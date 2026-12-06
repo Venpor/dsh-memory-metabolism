@@ -14,7 +14,7 @@ This file is for the maintainer. It is not published by the plugin and does not 
 
 它不是又一个向量库。记忆是 Markdown，放在一个固定目录；写入、遗忘、召回、巩固都在工作台里能看到。项目记忆按 project key 分片，不跟对话目录绑定，换工作区不会丢。
 
-工作台里有一个独立对话：可以新建、切换、Fork 线程；发文本文件或指令，助手会调记忆工具帮你导入、合并、归档。它只拿到五个记忆工具，不能读文件、跑命令，也不会跑到主聊天窗口来。底层颜色跟着 DSH 皮肤，进度条和仪表用固定的青/黄/紫/绿/红显示色板。
+工作台里有一个独立对话：可以新建、切换、Fork 线程；发文本文件或指令，助手会调记忆工具帮你导入、合并、归档。它只拿到六个记忆工具，不能读任意文件、跑命令，也不会跑到主聊天窗口来。底层颜色跟着 DSH 皮肤，进度条和仪表用固定的青/黄/紫/绿/红显示色板。
 
 没有数据库，没有云，没有遥测。算法是 LSTM 那套门控的拆解：写入门、遗忘门、召回门、巩固；模型权重是冻的，不训练 LSTM，先把可控的部分做扎实。
 
@@ -32,7 +32,7 @@ This file is for the maintainer. It is not published by the plugin and does not 
 
 **Is this a fork?** It reuses the projection architecture of dsh-memory-palace (MIT), with a new storage schema, scoping, workbench and chat.
 
-**Does it call a model?** The memory store, retrieval and console are deterministic. The optional chat calls the model you configure; it has a fixed five-tool memory whitelist. It cannot run shell or read files.
+**Does it call a model?** The memory store, retrieval and console are deterministic. The optional chat calls the model you configure; it has a fixed six-tool memory whitelist. It cannot run shell or read files.
 
 **Where is my data?** ~/.dsh/memory-metabolism, unless you change dataDir. Chat logs live under chats/.
 

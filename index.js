@@ -22,6 +22,8 @@ export const Config = Schema.object({
   })).default([]).description('Map workspace paths to stable project keys. The first matching prefix or regular expression wins.'),
   writeThreshold: Schema.number().default(0.65).description('Above this score a candidate is written directly.'),
   candidateThreshold: Schema.number().default(0.45).description('Between this and writeThreshold a candidate is stored but not injected.'),
+  mergeSimilarity: Schema.number().default(0.8).description('Fold a near-duplicate write into an existing entry at or above this Jaccard similarity.'),
+  consolidateStability: Schema.number().default(9).description('Promote a candidate to active when cross-session rehearsal raises FSRS stability S to this value.'),
   maxInjectionChars: Schema.number().default(6000).description('Per-file injection budget, in characters.'),
   retrieveTopK: Schema.number().default(8).description('How many entries to retrieve per query.'),
   staleDays: Schema.number().default(30).description('Soft stale window used by the console and diagnostics.'),

@@ -1,6 +1,6 @@
 {
   "name": "dsh-memory-metabolism",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Local-first Markdown memory for DeepSeek Harness with a full-page memory workbench, independent chat threads, project scoping and a restricted memory assistant.",
   "type": "module",
   "exports": {

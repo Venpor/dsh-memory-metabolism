@@ -9,7 +9,7 @@ Adds a local-first Markdown memory plugin for DSH.
 - Settings section: memory list, candidate queue, injection/search trace, numeric settings, legacy import.
 - Sidebar workbench: overview cards, metabolism flow, chat threads, organizer drawer and chat settings.
 - Independent chat threads with new, switch, rename, fork and delete.
-- Restricted assistant with five memory tools and SSE streaming; it does not create a DSH session or touch the main chat.
+- Restricted assistant with six memory tools and SSE streaming; it does not create a DSH session or touch the main chat.
 - Organizer drawer: candidates, duplicate report and an ask-the-assistant handoff.
 - Server half does not hard-require webServer; the workbench is desktop-only.
 - HTTP routes use the host request gate (`connection.requestRejection` / `connection.admit`) and require a custom header.

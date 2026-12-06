@@ -41,6 +41,10 @@ Features:
 
 `p = sigmoid(w · x + b)`. Above `writeThreshold` the entry is active; between `candidateThreshold` and `writeThreshold` it is a candidate; below that it is rejected when the caller marked the write as automatic. Explicit tool writes are not silently dropped.
 
+Near-duplicates are merged before insertion. If the best Jaccard similarity reaches `mergeSimilarity` (default 0.8), the new observation is folded into the existing entry (longer text wins when it adds information), its importance is raised to the maximum of both, and no second line is written. Exact duplicates follow the same path.
+
+A candidate does not become active through an ad-hoc counter. Each independent session that proposes it again counts as a rehearsal: `review(entry, 3)` raises FSRS stability `S`. When `S` reaches `consolidateStability` (default 9, roughly two cross-session rehearsals) the entry becomes active. Repeats inside one session do not count. An explicit "remember" or a manual approval still promotes immediately.
+
 The weights are a starting point, not a trained model. Feedback is recorded and updates per-entry trust and retention; learned gate weights are planned for a later release.
 
 ## Retention
@@ -59,6 +63,8 @@ R(t) = 1 / (1 + elapsedDays / (9 * S))
 2. Filter excluded, archived and disputed entries.
 3. Score: `0.50 * relevance + 0.15 * retention + 0.15 * importance + 0.10 * trust + 0.10 * pinned`.
 4. MMR with `lambda = 0.72` removes near-duplicates.
+
+Reference documents are chunked from their raw Markdown and searched with the same BM25 scorer; matching chunks are appended after memory results. They are never injected into the prompt, and their synthetic ids are not stored in metadata.
 
 The trace records projection snapshots (file headings + ids) and search results (query + scored ids). It is diagnostic only; it is not fed back into retrieval.
 
@@ -79,7 +85,7 @@ After the quiet period it:
 
 1. Writes the buffered request to `<project>/.deepseek-harness/memory/YYYY-MM-DD.md` as evidence.
 2. Calls a model without tools and asks for a JSON array of durable proposals.
-3. Sends each proposal through `service.write` with the same write gate and deduplication. Non-explicit content becomes a candidate; explicit "remember" requests may become active.
+3. Sends each proposal through `service.write` with the same write gate, near-duplicate merge and deduplication. Non-explicit content becomes a candidate; explicit "remember" requests may become active.
 4. Persists the run summary in `meta/organizer.json` and errors in `meta/errors.jsonl`.
 
 It never edits persona, archives, merges or runs commands. Plan mode and the plugin chat do not feed it. The model call can be disabled with `autoOrganize=false`.
@@ -96,7 +102,7 @@ The chat is a custom restricted agent loop, not a DSH session:
 
 1. The user sends text or a text attachment in a thread.
 2. The server builds a system prompt with the current project, counts and the fixed tool rules, plus recent thread text capped by `chatHistoryChars`.
-3. It calls `ctx.llm.stream` with five tools: `memory_search`, `memory_read`, `memory_status`, `memory_consolidate`, `memory_apply`.
+3. It calls `ctx.llm.stream` with six tools: `memory_search`, `memory_read`, `memory_status`, `memory_consolidate`, `memory_apply`, `reference_read`.
 4. The loop executes tool calls through the memory service only; it appends tool results and continues until `stop` or `chatMaxRounds`. Successful retrieval calls `recordUse`, so injection and search reinforce `lastUsed`, `useCount` and FSRS stability.
 5. Text deltas and tool events stream to the client over SSE. The assistant message and tool chips are persisted in `chats/<id>.json`.
 6. No DSH session is created, no `ctx.subagent` is used and nothing is written to the main chat.
@@ -124,6 +130,7 @@ Routes live under `/api/memory-metabolism`:
 | POST | `/approve` | promote a candidate |
 | POST | `/archive` | archive an entry |
 | POST | `/consolidate` | duplicate report |
+| GET | `/reference?name=` | read one reference document |
 | POST | `/import` | legacy import, dry run by default |
 | GET | `/chat/threads` | thread list |
 | POST | `/chat/threads` | create a thread |
