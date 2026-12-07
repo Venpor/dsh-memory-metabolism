@@ -1,218 +1,364 @@
 # dsh-memory-metabolism
 
-Local-first Markdown memory for DeepSeek Harness, with a full-page memory workbench and an independent memory assistant.
+[![npm version](https://img.shields.io/npm/v/dsh-memory-metabolism)](https://www.npmjs.com/package/dsh-memory-metabolism)
+[![license](https://img.shields.io/npm/l/dsh-memory-metabolism)](LICENSE)
 
 ![Memory workbench](assets/screenshots/05-memory-workbench.png)
 
-*Screenshots use demo data.*
+*Demo data; screenshots may lag the current build.*
 
-Status: 0.2.7. The Markdown store, workbench, chat and organizer are usable; retention/write thresholds remain tunable.
+Local-first Markdown memory for DeepSeek Harness, scoped to each project.
 
-## Why
+A memory plugin for DeepSeek Harness. Long-term memory is plain Markdown on disk, a bounded projection is injected at the start of every step, and the plugin ships a full-page workbench plus a chat assistant that runs inside the plugin instead of a DSH session.
 
-DSH sessions change workspaces. Project memory should not disappear when the working directory changes, and a memory assistant should not need the main chat window or a separate agent session to edit it.
+Global memory is shared across projects; project memory is `<project>/.deepseek-harness/MEMORY.md`, so it follows the directory it belongs to. Reference documents are a separate library: one file per document, searched by name, body read on demand and never injected. That is the alternative to a central per-project bucket or a database: the files are the store, and they stay readable outside DSH.
 
-This plugin keeps memory as plain Markdown. Global memory lives in the shared data directory; project memory lives in the project's own `.deepseek-harness/MEMORY.md`, with `project.json` and a small registry for identity and migration. The memory assistant runs inside the plugin with a fixed, restricted tool set.
+Status: 0.2.7, pre-1.0. Storage layout and configuration keys can still change between minor versions. The store is plain Markdown, so copying the data directory before an upgrade is enough.
 
-## The algorithm
+## Table of Contents
 
-The goal is not to store more. It is to keep a small, auditable set of Markdown entries and decide, with visible arithmetic, what deserves to stay.
-
-### Write gate
-
-Every automatic proposal is scored before it can become memory:
-
-    z = -3.0
-      + 2.4 * explicit
-      + 1.8 * durability
-      + 0.8 * novelty
-      + 0.6 * recurrence
-      + 1.2 * consequence
-      + 0.8 * actionability
-      + 0.8 * sourceTrust
-      + 0.4 * scopeFit
-
-    p = sigmoid(z)
-
-| Feature | Meaning |
-| --- | --- |
-| explicit | the caller marked this as an explicit "remember" |
-| durability, consequence | requested importance, 0..1 |
-| novelty | 1 - max Jaccard similarity against existing entries |
-| recurrence | how many existing entries are already similar (capped at 3) |
-| actionability | imperative or decision wording |
-| sourceTrust | user 1.0, tool 0.8, system 0.7, model 0.45 |
-| scopeFit | global/project/reference 1.0, working 0.3 |
-
-p >= 0.65 writes an active entry; 0.45 <= p < 0.65 writes a candidate; p < 0.45 drops an automatic proposal. Explicit tool writes are never silently dropped. The weights are hand-set and visible, not a trained black box: feedback updates the entry's trust and retention, and the score is stored with the entry.
-
-### Near-duplicate merge
-
-Before appending, the closest existing entry is compared by Jaccard token similarity. At or above `mergeSimilarity` (0.8) the observation is folded into the existing line instead of creating a second one. The longer text wins only when it adds more tokens than it loses; importance is raised to the maximum of both; the merge count is recorded.
-
-### Candidate consolidation
-
-A first automatic proposal becomes a candidate: stored and auditable, but not injected and not returned by normal search. Each independent session that proposes it again is a rehearsal:
-
-    S0 = 3
-    review(entry, 3) -> S = S * 1.8
-    S = 3 -> 5.4 -> 9.72
-
-When `S >= consolidateStability` (9), the candidate becomes active. Under the defaults that is two cross-session rehearsals. Repeats inside one session are ignored. An explicit "remember" or a manual approval promotes immediately.
-
-### Retention
-
-    R(t) = 1 / (1 + elapsedDays / (9 * S))
-
-`S` grows on successful use (rating 2: x1.15, 3: x1.8, 4: x2.4) and shrinks on failure (x0.45). `D` tracks difficulty. An entry becomes `fading` when `R < archiveRetrievability` (0.2) and importance is below 0.65; it is moved to `archive/YYYY-MM-DD.md`, never deleted.
-
-### Retrieval
-
-BM25 over Latin words and CJK bigrams, then:
-
-    0.50 * relevance + 0.15 * retention + 0.15 * importance
-    + 0.10 * trust + 0.10 * pinned
-
-MMR (`lambda = 0.72`) removes near-duplicates from the final set. Candidates, archived, disputed and excluded entries are filtered out. A successful retrieval calls `recordUse`, which raises `lastUsed`, `useCount` and `S` - using memory is what keeps it.
-
-### Reference documents
-
-Long documents are one file per name under `reference/`, chunked by heading (about 900 characters), and searched with the same BM25 scorer. Matching chunks are appended after memory results; the body is never injected. `reference_read` returns the full text on demand.
-
-### Why this is different
-
-- No database, no embeddings, no vector service: deterministic BM25 and Jaccard scores that can be inspected.
-- Bounded context: each file is clipped to `maxInjectionChars`; reference bodies are never injected; only the index carries document names.
-- Bounded memory: the gate rejects automatic noise, near-duplicates merge, and candidates must survive independent sessions.
-- Human-readable state: Markdown with stable ids, sidecar metadata as a cache, archive instead of delete.
-- No hidden actor: the organizer never edits persona, never archives and never merges on its own.
+- [Features](#features)
+- [Install](#install)
+- [Quick Start](#quick-start)
+- [Configuration](#configuration)
+- [How it works](#how-it-works)
+- [Storage and scopes](#storage-and-scopes)
+- [Limitations](#limitations)
+- [FAQ](#faq)
+- [Security and privacy](#security-and-privacy)
+- [API](#api)
+- [Migration from dsh-memory-palace](#migration-from-dsh-memory-palace)
+- [Maintainers](#maintainers)
+- [Thanks](#thanks)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Features
 
-- Full-page workbench: overview cards, a metabolism flow and a directly editable memory list in the main pane; the assistant lives in a collapsible right sidebar.
-- Independent chat threads: new, switch, rename, fork and delete. Each thread has its own history and project.
-- Restricted assistant: it can only call six memory tools (search, read, status, consolidate, apply, reference read). It cannot run commands, read arbitrary files or touch the main chat.
-- Streaming replies over SSE, with visible tool chips and a stop button.
-- Global and project are persistence scopes. Reference documents are a separate library; working notes are session scratch, not long-term injection.
-- Write gate, FSRS-style retention, BM25 + MMR retrieval, near-duplicate merging and duplicate reports; candidates consolidate through cross-session rehearsal and stability S.
-- Reference panel: one file per long document, searchable by default, full text read on demand, never injected into the prompt budget.
-- Optional background organizer (off by default): on `turn/end` it writes a daily evidence log, then sends extracted proposals through the same write gate. Non-explicit proposals become candidates; a candidate is promoted only after cross-session rehearsal pushes stability S past the consolidation threshold.
-- Diagnostics drawer with read-only injection preview, recent injection trace, organizer state and recent errors.
-- Settings dashboard for memory entries, candidates, injection trace, import and thresholds. Its About tab lists the version, repository, npm and license links, plus one GitHub Star entry; it appears only when opened, with no popups or automatic prompts.
-- Theme-aware base surfaces. Progress bars and gauges use a fixed cyan/yellow/purple/green/red display palette so they stay legible on any DSH skin.
-- No database, no cloud service, no telemetry.
+- **Markdown store.** Entries are lines with hidden ids, so `git diff` shows what the agent remembered and you can edit or delete a line by hand.
+- **Project-scoped memory.** Project memory lives in the project, and the key follows the directory instead of a central bucket.
+- **Bounded injection.** Each projected file is clipped to `maxInjectionChars`; reference bodies are never injected.
+- **Full-page workbench.** Overview cards, the memory flow, direct search and actions, plus a collapsible assistant sidebar.
+- **Auditable writes.** A write gate with visible weights, near-duplicate merging, cross-session candidate consolidation and FSRS-style retention; archive instead of delete.
+- **Safe by default.** The assistant has six memory tools and no filesystem, shell, network or main-chat access; the organizer is off until enabled, and with the default config the plugin subscribes to no session events.
 
 ## Install
 
-From npm:
+```sh
+dsh plugin add dsh-memory-metabolism
+```
 
-    dsh plugin add dsh-memory-metabolism
+Or from a local checkout:
 
-From a local checkout:
+```sh
+dsh plugin add D:/path/to/plugin-memory-metabolism
+```
 
-    dsh plugin add D:/path/to/plugin-memory-metabolism
+Requires DSH 0.2.2-rc.5 or newer. Restart DSH after installing so the host routes and the sidebar entry load.
 
-The plugin requires DSH 0.2.2-rc.5 or newer. Restart DSH after installing so the host routes and the sidebar entry load.
+Do not enable this plugin together with `dsh-memory-palace`: both register `memory_*` host tools and both inject memory. Stop one before starting the other.
 
-Do not enable this plugin together with dsh-memory-palace: both register memory_* host tools. Stop one before starting the other.
+Updating: install the new version the same way. An upgrade does not touch the data directory; copy it first if you want a rollback point.
 
-## Quick start
+## Quick Start
 
-1. Open Settings -> Memory metabolism and check the data directory.
-2. Click the Memory metabolism entry in the left sidebar to open the workbench.
-3. Create a chat, send a decision or a text document, and review the tool chips.
-4. Use Organize to scan candidates and near-duplicates, then ask the assistant for a plan.
-5. Use the settings dashboard for entry edits, candidate approval and legacy import; the Reference panel lists long documents under reference/.
+Prerequisites: DSH 0.2.2-rc.5+, this plugin installed, and DSH restarted once after the install.
 
-## Scopes
+1. Open **Settings -> Memory metabolism**. The data directory should read `~/.dsh/memory-metabolism`.
+2. Click **Memory metabolism** in the left sidebar. The workbench opens with counts, the metabolism flow and a memory list.
+3. In a session, ask for one decision to be remembered: *Remember that the release check runs `node tests/core.mjs` before any merge.*
+4. Check the tool chip in the session, then open the workbench. The entry is listed with a status (`active` or `candidate`), a gate score and its retention.
+5. Ask about it later: *What is the release check for this project?* The agent calls `memory_search` with the current project, global memory and reference snippets in scope.
+6. Open **Organize** to scan candidates and near-duplicates, then approve or archive from the same list.
 
-- global: cross-project preferences, hard constraints and long-lived facts.
-- project: decisions and pitfalls for one project key.
-- reference: long documents and manuals, one file per document; body text is not injected, default retrieval returns snippets, and reference_read returns the full text.
-- working: short-lived notes; not injected as long-term memory.
+Expected result: a new line in `MEMORY.md` (global or project) and a matching entry in the workbench. If the entry is a candidate, it is stored but not injected until it is approved or rehearsed in a second session.
 
-## Project key
-
-Resolution order:
-
-1. A .dsh-project or .memory-metabolism-project marker file.
-2. The first matching projectMap prefix or regular expression.
-3. The git root directory name.
-4. The current directory name.
-
-Project memory follows the project directory. The key is metadata, not a central bucket: `<project>/.deepseek-harness/MEMORY.md`. Moving or copying the project brings the file along; if two different roots claim the same key, the second gets a hash suffix instead of sharing memory. Legacy central `projects/<key>` files are merged into the project on first registration, with a backup.
-
-## Data layout
-
-    ~/.dsh/memory-metabolism/
-      global/MEMORY.md
-      meta/projects.json          # project root registry
-      reference/<name>.md
-      archive/
-      backups/
-      meta/index.json
-      chats/index.json
-      chats/<id>.json
-
-    <project>/.deepseek-harness/
-      MEMORY.md
-      project.json                # project id, key, display name, root
-      memory/YYYY-MM-DD.md        # daily evidence (import/auto organizer)
-
-Memory is human-editable Markdown. Entry ids live in hidden HTML comments. Chat logs are local JSON and are not injected into memory.
+Memory is injected as Markdown at the start of a step, so the agent sees it without a tool call. Reference documents are the exception: only their names are injected, and the agent has to search or read them.
 
 ## Configuration
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| dataDir | ~/.dsh/memory-metabolism | Shared global/reference/archive directory |
-| projectStorage | local | `local` stores project memory in the project; `central` keeps the legacy bucket |
-| maxInjectionChars | 6000 | Per-file injection budget |
-| retrieveTopK | 8 | Retrieval depth |
-| writeThreshold | 0.65 | Direct-write threshold |
-| candidateThreshold | 0.45 | Candidate threshold |
-| mergeSimilarity | 0.8 | Near-duplicate merge threshold (Jaccard) |
-| consolidateStability | 9 | Candidate consolidation threshold (FSRS S) |
-| staleDays | 30 | Fading window |
-| archiveRetrievability | 0.2 | Archive threshold |
-| assistantModel | empty | Chat provider/model; empty = last session model, then first available |
-| assistantMaxInputChars | 120000 | Document limit for chat attachments |
-| chatHistoryChars | 24000 | Prior chat text sent back to the model |
-| chatMaxRounds | 6 | Tool-call rounds per chat turn |
-| autoOrganize | false | Opt-in background organizer; off means the plugin only acts when a memory tool is called |
-| autoOrganizeModel | empty | Organizer model; empty falls back to `assistantModel` |
-| autoOrganizeDelayMs | 2500 | Quiet period before the organizer runs |
+| `dataDir` | `~/.dsh/memory-metabolism` | Global, reference, archive and chat directory |
+| `projectStorage` | `local` | `local`: memory in the project; `central`: legacy central shard |
+| `projectMap` | `[]` | Prefix or regular-expression rules for the project key |
+| `maxInjectionChars` | `6000` | Per-file injection budget |
+| `retrieveTopK` | `8` | Retrieval depth |
+| `writeThreshold` | `0.65` | Direct-write threshold |
+| `candidateThreshold` | `0.45` | Candidate threshold |
+| `mergeSimilarity` | `0.8` | Near-duplicate merge threshold (Jaccard) |
+| `consolidateStability` | `9` | Candidate promotion threshold (FSRS `S`) |
+| `staleDays` | `30` | Console fading window (display only) |
+| `archiveRetrievability` | `0.2` | Archive threshold |
+| `globalNoForget` | `true` | Global entries are pinned and do not fade |
+| `autoOrganize` | `false` | Opt-in background organizer |
+| `autoOrganizeModel` | empty | Organizer model; empty falls back to `assistantModel` |
+| `autoOrganizeDelayMs` | `2500` | Quiet period before the organizer runs |
+| `autoOrganizeMaxChars` | `12000` | Transcript characters sent to the organizer |
+| `autoOrganizeMinChars` | `40` | Shorter requests are skipped |
+| `assistantModel` | empty | Chat model; empty uses the last session model, then the first available |
+| `assistantMaxInputChars` | `120000` | Chat attachment limit |
+| `chatHistoryChars` | `24000` | Prior chat text sent back to the model |
+| `chatMaxRounds` | `6` | Tool rounds per chat turn |
 
-The workbench settings drawer edits chat-specific values and provides file entries for memory, persona, conventions and logs. The settings dashboard edits memory thresholds.
+Configuration lives in `<dataDir>/config.json`:
 
-## Privacy and security
+```json
+{
+  "dataDir": "~/.dsh/memory-metabolism",
+  "writeThreshold": 0.65,
+  "candidateThreshold": 0.45,
+  "maxInjectionChars": 6000,
+  "autoOrganize": false
+}
+```
+
+These values are examples of the file's shape, not a complete file. The thresholds, injection budget, retrieval depth and chat limits are editable from the settings drawer and the settings console; the rest is set in the plugin config.
+
+`enabled` and `autoProject` are declared in the plugin schema but not consulted by the 0.2.7 runtime. Disable the plugin in the profile instead of setting them.
+
+## How it works
+
+The goal is not to store more. It is to keep a small set of entries that can be audited, and to show the arithmetic behind every decision. Each mechanism below lists its trade-off.
+
+### Write gate
+
+Every automatic proposal is scored before it can become memory:
+
+```text
+z = -3.0
+  + 2.4 * explicit
+  + 1.8 * durability
+  + 0.8 * novelty
+  + 0.6 * recurrence
+  + 1.2 * consequence
+  + 0.8 * actionability
+  + 0.8 * sourceTrust
+  + 0.4 * scopeFit
+
+p = sigmoid(z)
+```
+
+| Feature | Source in 0.2.x |
+| --- | --- |
+| explicit | the caller marked the write explicit |
+| durability | requested importance |
+| consequence | requested importance |
+| novelty | `1 - max Jaccard similarity` to existing entries |
+| recurrence | entries at Jaccard >= 0.45, divided by 3, capped at 1 |
+| actionability | imperative or decision wording |
+| sourceTrust | user 1.0, tool 0.8, system 0.7, model 0.45 |
+| scopeFit | global/project/reference 1.0, working 0.3 |
+
+`p >= 0.65` writes an active entry; `0.45 <= p < 0.65` writes a candidate; below that an automatic proposal is dropped. Explicit writes are never dropped, even below the candidate threshold. The organizer sets `forceCandidate`, so its proposals are always candidates and always wait for a second session.
+
+Three caveats:
+
+- `durability` and `consequence` both read the caller's `importance`, so importance carries a combined weight of 3.0 (1.8 + 1.2). They stay separate features so the definitions can diverge later; today they do not.
+- The weights are hand-set. Feedback updates the entry's trust and retention, not the gate. `docs/BENCHMARK.md` explicitly says not to call the gate learned.
+- `source` is chosen by the call site, not by who really asked: a host `memory_write` call is recorded as `source: user` even when a model initiated it. Only the in-plugin assistant and the organizer reach the model-trust path.
+
+*Trade-off:* a deliberate write always lands, so the gate cannot stop a model that decides to write on its own; it only filters bulk automatic proposals.
+
+### Near-duplicate merge
+
+Before appending, the closest entry is compared by Jaccard token similarity. At or above `mergeSimilarity` (0.8) the observation is folded into the existing line. The longer text replaces the old one only when it adds more tokens than it loses; importance becomes the maximum of both; the merge count is recorded.
+
+*Trade-off:* Jaccard is lexical. Two paraphrases that share few tokens stay separate entries, and the duplicate report (threshold 0.72) is the only place you will notice.
+
+### Candidate consolidation
+
+A first automatic proposal becomes a candidate: stored and auditable, but not injected and not returned by normal search. Each independent session that proposes it again is a rehearsal:
+
+```text
+S0 = 3
+review(entry, 3): S = S * 1.8
+S = 3 -> 5.4 -> 9.72
+```
+
+When `S >= consolidateStability` (9, about two cross-session rehearsals) the candidate becomes active. Repeats inside one session do not count. An explicit remember or a manual approval promotes immediately, and an explicit write that merges into a candidate promotes it too.
+
+*Trade-off:* one long session that keeps returning to the same point still will not promote it. This is the behavior most likely to look like a bug.
+
+### Retention
+
+```text
+R(t) = 1 / (1 + elapsedDays / (9 * S))
+```
+
+`S` grows on successful use (rating 2: x1.15, 3: x1.8, 4: x2.4) and shrinks on wrong (x0.45); `D` tracks difficulty. An entry becomes `fading` when `R < archiveRetrievability` (0.2) and importance is below 0.65, then moves to `archive/YYYY-MM-DD.md`. Nothing is deleted. Global entries are pinned and do not fade while `globalNoForget` is true.
+
+*Trade-off:* `staleDays` is a console label, not the archive trigger; the trigger is retrievability. An entry with high importance stays active indefinitely even if it is never used.
+
+### Retrieval
+
+BM25 over Latin words and CJK bigrams, then:
+
+```text
+0.50 * relevance + 0.15 * retention + 0.15 * importance
+  + 0.10 * trust + 0.10 * pinned
+```
+
+MMR (`lambda = 0.72`) removes near-duplicates from the final set. Candidates, archived, disputed and excluded entries are filtered out. A successful retrieval calls `recordUse`, which raises `lastUsed`, `useCount` and `S`.
+
+*Trade-off:* candidates and archived entries are invisible to search by design, so the console or `memory_read` with a status filter is the only way to inspect them. No embeddings means synonyms and paraphrases can miss.
+
+### Reference documents
+
+One file per name under `reference/`, chunked by heading (about 900 characters) and searched with the same BM25 scorer. Matching chunks are appended after memory results; the body is never injected. `reference_read` returns the full text on demand.
+
+*Trade-off:* the model sees document names in the index, not their content, so it has to decide to search or read. A document nobody asks about is effectively invisible.
+
+### Context injection
+
+- The system-prompt section is constant: scopes, tools and write rules. It never contains a project key, so the prompt prefix stays stable.
+- Dynamic content is projected at `agent/pre-step` as a user message: persona (optional), conventions (optional), global memory, current project memory and a project/reference index.
+- The projection is deduplicated by heading, so editing a file does not inject a second copy of the same identity. Compaction removes it and the next step re-injects the current version.
+- Each projected file is clipped to `maxInjectionChars`. There is no global cap: several files can exceed 6000 characters in total. The workbench card reports global resident usage; the diagnostics drawer reports the real projection.
+
+*Trade-off:* the projection is a user message, not a system message, so it is visible in the conversation history. That is what makes the injection auditable and lets it survive compaction; the cost is that a large memory shows up as a large user message.
+
+## Storage and scopes
+
+### Scopes
+
+- `global`: cross-project preferences, hard constraints and long-lived facts. Pinned by default and not faded while `globalNoForget` is true.
+- `project`: decisions and pitfalls for one project key, stored in that project.
+- `reference`: long documents and manuals, one file per name. The body is not injected; default retrieval returns snippets, and `reference_read` returns the full text.
+- `working`: short-lived notes that are not injected as long-term memory.
+
+### Project key
+
+Resolution order:
+
+1. A `.dsh-project` or `.memory-metabolism-project` marker file.
+2. The first matching `projectMap` prefix or regular expression.
+3. The git root directory name.
+4. The current directory name.
+
+The key is metadata, not a bucket: memory lives at `<project>/.deepseek-harness/MEMORY.md` and follows the directory. If two different roots claim the same key, the second gets a hash suffix instead of sharing memory.
+
+### Data layout
+
+```text
+~/.dsh/memory-metabolism/
+  global/MEMORY.md
+  reference/<name>.md
+  archive/YYYY-MM-DD.md
+  backups/
+  config.json
+  meta/index.json          # stability, difficulty, trust, status (a cache)
+  meta/trace.json          # last 50 injection traces
+  meta/projects.json       # project root registry
+  meta/feedback.jsonl      # append-only
+  chats/index.json
+  chats/<id>.json
+
+<project>/.deepseek-harness/
+  MEMORY.md
+  project.json
+  memory/YYYY-MM-DD.md     # daily evidence (import and organizer)
+```
+
+Each entry is a Markdown bullet with a hidden id comment. The id survives text edits; deleting the comment assigns a new id and orphans the old metadata. Every write copies the previous file to `backups/`.
+
+## Limitations
+
+1. **Recall is lexical.** Synonyms and paraphrases can miss, and Jaccard merge cannot see meaning. This is the main argument for embeddings, and the main reason this release does not have them.
+2. **No global injection cap.** The budget is per file; several files can exceed it.
+3. **A single long session cannot promote a candidate.** By design, but it reads as a bug the first time.
+4. **Trust is call-site trust.** A model-initiated `memory_write` is recorded as user-sourced.
+5. **`durability` and `consequence` are the same input today.** Importance is effectively double-weighted.
+6. **The sidecar is a cache.** Delete `meta/index.json` and retention history restarts.
+7. **No redaction and no encryption.** Anything written is plain text for anyone who can read the directory.
+8. **No published benchmark numbers.** `docs/BENCHMARK.md` defines the metrics and method; the replay harness does not exist yet.
+9. **Local only.** No sync, no multi-device, no cross-machine conflict resolution.
+10. **The workbench is desktop-only**; the HTTP half is optional and works without it.
+
+## FAQ
+
+**Does it modify memory files I already have?**
+Not on install. The legacy import is dry-run by default and never edits the source files; normal writes go only to the chosen data directory and the current project's `.deepseek-harness/MEMORY.md`, with a backup before each write.
+
+**Where is my memory stored, and how do I back it up?**
+`~/.dsh/memory-metabolism` plus each project's `.deepseek-harness/MEMORY.md` and `project.json`. Copy both to move or back up; there is no database export step.
+
+**Why is my note not injected?**
+Check its status in the workbench. Candidates, fading, archived and disputed entries are not injected. A project entry also needs the session to resolve the same project key.
+
+**Why did nothing become active after one session?**
+Automatic proposals start as candidates and need a second independent session, or explicit approval, to become active. Use `memory_write` deliberately, or approve in the console.
+
+**Can it run next to dsh-memory-palace?**
+No. Both register the same `memory_*` tool names and both inject memory. Disable one before enabling the other; `docs/MIGRATION.md` covers the switch.
+
+**How do I turn it off?**
+Disable the plugin in the DSH profile. Setting `enabled: false` in the config has no effect in 0.2.7.
+
+## Security and privacy
 
 - Memory, chat logs and metadata stay under the data directory you choose.
-- The workbench sends the current message, recent chat history, a compact memory summary and the attached text to the configured DSH model provider.
-- With auto-organize enabled, the settled request transcript is sent to the organizer model and a local daily log is written under `.deepseek-harness/memory/`. Disable it if transcripts contain secrets.
-- The assistant's tool list is fixed at six memory operations. It has no filesystem, shell, network or main-session tools.
-- HTTP routes require the x-memory-metabolism header and pass the host request gate when one exists.
-- Do not paste credentials, tokens or passwords into memory or chat. The console does not redact them.
+- The workbench sends the current message, recent chat history, a compact memory summary and attached text to the configured DSH model.
+- With `autoOrganize` enabled, the settled request transcript is also sent to the organizer model and written as a daily log under `.deepseek-harness/memory/`. Disable it if transcripts contain secrets.
+- The assistant has exactly six memory tools: no filesystem, no shell, no network and no main-chat access. Its executor does not import `fs` or `child_process`.
+- HTTP routes require the `x-memory-metabolism` header and pass the host request gate when one exists; without a gate they are loopback-only.
+- No redaction: do not paste credentials, tokens or passwords into memory or chat.
+
+## API
+
+### Host tools
+
+| Tool | Arguments | Effect |
+| --- | --- | --- |
+| `memory_write` | `content`, `scope` (global/project/reference/working), `section`, `project`, `name` (reference), `type`, `importance` 0..1 | Scores and writes one entry; always explicit; returns the entry and the gate score |
+| `memory_read` | `scope`, `project`, `section`, `status`, `limit` | Lists entries; reference documents are not entries |
+| `memory_search` | `query`, `limit`, `scope` | Ranked results; default scope is current project + global + reference; `all` spans projects |
+| `memory_feedback` | `id`, `signal` (useful / not_useful / wrong) | Updates trust and stability |
+| `memory_status` | none | Counts, current project, budgets, config |
+| `memory_update` | `id`, `text`, `section` | Edits in place, keeps the id, writes a backup |
+| `memory_archive` | `id` | Moves the entry to `archive/YYYY-MM-DD.md` |
+| `memory_consolidate` | none | Duplicate report only, no edits |
+| `memory_import` | `dryRun` (default true), `cwd` | Legacy import; writes only with `dryRun: false` |
+
+Outputs are `{ ok, message, ... }`; failures set `ok: false` and put the reason in `message`.
+
+### Assistant
+
+Six tools: `memory_search`, `memory_read`, `memory_status`, `memory_consolidate`, `memory_apply`, `reference_read`. The assistant has `memory_apply` instead of `memory_write`, so an add below the write threshold lands as a candidate. It streams over SSE with tool chips and a stop button; one turn per thread at a time, and a second request gets 409.
+
+### HTTP
+
+Routes live under `/api/memory-metabolism` and require the `x-memory-metabolism: 1` header; writes additionally require JSON and a same-origin origin. The full route table is in [`docs/DETAIL.md`](docs/DETAIL.md).
 
 ## Migration from dsh-memory-palace
 
-The plugin can import legacy user and workspace memory without modifying the source files. Use Settings -> Memory metabolism -> Legacy import. The import reads ~/.deepseek-harness/MEMORY.md and workspace .deepseek-harness, .workbuddy and .codebuddy memory files. It writes a dry-run report by default.
+Legacy import reads `~/.deepseek-harness/MEMORY.md` and the workspace `.deepseek-harness`, `.workbuddy` and `.codebuddy` stores without modifying the source files. Use **Settings -> Memory metabolism -> Legacy import**; it writes a dry-run report by default. Backup and rollback steps are in [`docs/MIGRATION.md`](docs/MIGRATION.md).
 
-## Development
+## Maintainers
 
-    node tests/core.mjs
-    node tests/api.mjs
-    node tests/chat-store.mjs
-    node tests/chat-tools.mjs
-    node tests/chat-agent.mjs
-    npm pack --dry-run
+- [Venpor](https://github.com/Venpor)
 
-The chat agent test uses an injected host kit, so it does not need a live DSH process.
+## Thanks
 
-## Credits
+- dsh-memory-palace by lovezi0 (MIT): prompt-injection and projection architecture.
+- dsh-github-flow: the full-page sidebar/main slot pattern.
 
-Architecture and projection approach informed by dsh-memory-palace (MIT). The full-page sidebar/main entry follows the dsh-github-flow slot pattern. See NOTICE.
+## Contributing
+
+Issues and PRs are welcome at <https://github.com/Venpor/dsh-memory-metabolism/issues>.
+
+Before opening a PR, run the tests and `npm pack --dry-run`:
+
+```sh
+node tests/algorithm.mjs && node tests/core.mjs && node tests/api.mjs
+node tests/chat-store.mjs && node tests/chat-tools.mjs && node tests/chat-agent.mjs && node tests/organizer.mjs
+npm pack --dry-run
+```
+
+`tests/core.mjs` covers the Markdown round-trip, write/read/search, feedback, candidate approval, retention decay, BM25, gate ordering, project marker resolution and archiving. The chat tests use an injected host kit and need no live DSH; host integration needs a real test profile.
+
+Storage-format changes need a migration note in `CHANGELOG.md` and a backup path the test suite covers.
 
 ## License
 
-MIT.
+MIT, copyright (c) 2026 Venpor. See [LICENSE](LICENSE).
